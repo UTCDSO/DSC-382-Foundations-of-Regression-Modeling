@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="14_02_evaluating_classifiers_files/libs/clipboard/clipboard.min.js"></script>
+<script src="14_02_evaluating_classifiers_files/libs/quarto-html/tabby.min.js"></script>
+<script src="14_02_evaluating_classifiers_files/libs/quarto-html/popper.min.js"></script>
+<script src="14_02_evaluating_classifiers_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="14_02_evaluating_classifiers_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="14_02_evaluating_classifiers_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="14_02_evaluating_classifiers_files/libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.38">
+
+  <meta name="author" content="Foundations of Regression and Predictive Modeling James Scott | Abhra Sarkar | UT-Austin">
+  <title>Evaluating Classifiers: ROC, AUC, Calibration, and Subgroups</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="14_02_evaluating_classifiers_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="14_02_evaluating_classifiers_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #24292e;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #24292e; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #d73a49; } /* Attribute */
+    code span.bn { color: #005cc5; } /* BaseN */
+    code span.bu { color: #d73a49; } /* BuiltIn */
+    code span.cf { color: #d73a49; } /* ControlFlow */
+    code span.ch { color: #032f62; } /* Char */
+    code span.cn { color: #005cc5; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #d73a49; } /* DataType */
+    code span.dv { color: #005cc5; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #d73a49; font-weight: bold; } /* Extension */
+    code span.fl { color: #005cc5; } /* Float */
+    code span.fu { color: #6f42c1; } /* Function */
+    code span.im { color: #032f62; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #d73a49; } /* Keyword */
+    code span.op { color: #24292e; } /* Operator */
+    code span.ot { color: #6f42c1; } /* Other */
+    code span.pp { color: #d73a49; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #005cc5; } /* SpecialChar */
+    code span.ss { color: #032f62; } /* SpecialString */
+    code span.st { color: #032f62; } /* String */
+    code span.va { color: #e36209; } /* Variable */
+    code span.vs { color: #032f62; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="14_02_evaluating_classifiers_files/libs/revealjs/dist/theme/quarto-4c62bde23b9023ce13009a62e029589d.css">
+  <link rel="stylesheet" href="custom.css">
+  <link href="14_02_evaluating_classifiers_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="14_02_evaluating_classifiers_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="14_02_evaluating_classifiers_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="14_02_evaluating_classifiers_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Evaluating Classifiers: ROC, AUC, Calibration, and Subgroups</h1>
+  <p class="subtitle">Classification and Probability Prediction, Part II</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Foundations of Regression and Predictive Modeling<br>James Scott | Abhra Sarkar | UT-Austin 
+</div>
+</div>
+</div>
+
+</section>
+<section id="from-thresholds-to-whole-classifiers" class="slide level2">
+<h2>From Thresholds to Whole Classifiers</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li><span class="hl1">Recap:</span>
+<ul>
+<li>Part I: a classifier is a <strong>probability model plus a threshold</strong>. Each threshold gives a confusion matrix, and a miss (FN) and a false alarm (FP) may cost different amounts.</li>
+<li>Part I chose <strong>one</strong> threshold using validation data (predictions for women the model had not seen), picking the one with the lowest <strong>cost</strong> of mistakes. It then fixed that threshold and used the test set <strong>once</strong> to report.</li>
+</ul></li>
+<li><span class="hl1">Limitation:</span>
+<ul>
+<li>A threshold is tied to <strong>one set of costs and one prevalence</strong>. How good is the probability model <em>itself</em>, before we pick a threshold?</li>
+<li>Are the probabilities <strong>good numbers</strong> (evaluated with the Brier score and log loss), or just a ranking?</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><span class="hl1">Learning objectives:</span>
+<ul>
+<li>Build and read an ROC curve; interpret AUC as a ranking probability.</li>
+<li>Explain what ROC/AUC do <strong>not</strong> capture (prevalence, precision, the probability values).</li>
+<li>Check whether probabilities are accurate (calibration), and tell good ranking from good probabilities.</li>
+<li>Evaluate probabilities with the Brier score and log loss, relative to a baseline.</li>
+<li>Quantify uncertainty in test metrics, and check performance by subgroup.</li>
+</ul></li>
+</ul>
+</div></div>
+</section>
+<section id="real-data-illustration-pima-data-again-three-candidate-models" class="slide level2">
+<h2>Real Data Illustration: <code>Pima</code> Data Again, Three Candidate Models</h2>
+<p><span class="hl1">The data (reminder):</span> <code>Pima.tr</code> and <code>Pima.te</code> (package <code>MASS</code>) describe women of Pima Indian heritage, aged 21 and older, living near Phoenix, Arizona, who were tested for diabetes. They come already split into training and test sets. Predictors: <code>npreg</code> (pregnancies), <code>glu</code> (plasma glucose), <code>bp</code> (blood pressure), <code>skin</code> (skinfold thickness), <code>bmi</code>, <code>ped</code> (diabetes pedigree function), <code>age</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a><span class="fu">library</span>(MASS)                 <span class="co"># provides the Pima.tr and Pima.te data</span></span>
+<span id="cb1-2"><a href=""></a>tr <span class="ot">&lt;-</span> Pima.tr; te <span class="ot">&lt;-</span> Pima.te</span>
+<span id="cb1-3"><a href=""></a>tr<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(tr<span class="sc">$</span>type <span class="sc">==</span> <span class="st">"Yes"</span>); te<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(te<span class="sc">$</span>type <span class="sc">==</span> <span class="st">"Yes"</span>)</span>
+<span id="cb1-4"><a href=""></a></span>
+<span id="cb1-5"><a href=""></a>forms <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">glu  =</span> y <span class="sc">~</span> glu,</span>
+<span id="cb1-6"><a href=""></a>              <span class="at">four =</span> y <span class="sc">~</span> glu <span class="sc">+</span> bmi <span class="sc">+</span> age <span class="sc">+</span> ped,</span>
+<span id="cb1-7"><a href=""></a>              <span class="at">all  =</span> y <span class="sc">~</span> npreg <span class="sc">+</span> glu <span class="sc">+</span> bp <span class="sc">+</span> skin <span class="sc">+</span> bmi <span class="sc">+</span> ped <span class="sc">+</span> age)</span>
+<span id="cb1-8"><a href=""></a>fits <span class="ot">&lt;-</span> <span class="fu">lapply</span>(forms, <span class="cf">function</span>(f) <span class="fu">glm</span>(f, <span class="at">data =</span> tr, <span class="at">family =</span> binomial))</span>
+<span id="cb1-9"><a href=""></a>P    <span class="ot">&lt;-</span> <span class="fu">sapply</span>(fits, <span class="cf">function</span>(m) <span class="fu">predict</span>(m, <span class="at">newdata =</span> te, <span class="at">type =</span> <span class="st">"response"</span>))  <span class="co"># one column per model</span></span>
+<span id="cb1-10"><a href=""></a>p_te <span class="ot">&lt;-</span> P[, <span class="st">"four"</span>]                                                           <span class="co"># the model used in Part I</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li><span class="hl1">Target:</span> diabetes (<code>y = 1</code>) in 332 test women (prevalence 32.8%). All models are fit on the 200 training women only.</li>
+<li><span class="hl1">Models:</span> glucose alone, the four-predictor model from Part I, and all seven predictors. They differ in how many predictors they use, so we can see which metrics notice the difference.</li>
+<li><span class="hl1">Baseline:</span> give every woman the same probability, the <strong>training prevalence</strong> (share of women with diabetes in the training data: 34%, or 68 of 200). Since everyone gets the same score, it cannot tell one woman from another. Any useful model should beat it, so later we compare each model’s Brier score and log loss to this baseline.</li>
+</ul>
+</section>
+<section id="from-scores-to-roc-curves" class="slide level2 tight">
+<h2>From Scores to ROC Curves</h2>
+
+<img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Six panels in two rows and three columns, one column per threshold: 0.5, 0.3, and one sixth. Top row: smoothed distributions of the predicted probabilities for women without diabetes (grey) and with diabetes (red), with a dashed vertical line at the threshold and the part to its right shaded. Bottom row: the same ROC curve in each panel, with a blue point at the threshold's false positive rate and true positive rate and dashed lines to the axes. The shaded areas and the point move up and to the right as the threshold falls." width="1152"><p><span class="hl1">Model:</span> the four-predictor logistic regression (<code>glu</code>, <code>bmi</code>, <code>age</code>, <code>ped</code>) from Part I, applied to the Pima test set.</p>
+<ul>
+<li><span class="hl1">Top:</span> the predicted probabilities <span class="math inline">\(\hat p\)</span> of women <strong>without</strong> diabetes (grey) and <strong>with</strong> diabetes (red). Women to the right of the dashed line are <strong>flagged</strong>. The red shaded area is the share of women with diabetes who are flagged (<strong>TPR</strong>); the grey shaded area is the share of women without diabetes who are flagged (<strong>FPR</strong>).</li>
+<li><span class="hl1">Bottom:</span> the same ROC curve in each panel. Lowering <span class="math inline">\(t\)</span> moves the line left, both shaded areas grow, and the point (FPR, TPR) moves <strong>up and to the right</strong>. The ROC curve traces these points for every <span class="math inline">\(t\)</span>.</li>
+</ul>
+</section>
+<section id="the-roc-curve-every-threshold-at-once" class="slide level2 tight">
+<h2>The ROC Curve: Every Threshold at Once</h2>
+<div class="columns">
+<div class="column" style="width:37%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center" alt="ROC curve for the four-predictor model on the Pima test set. The horizontal axis is the false positive rate and the vertical axis is the true positive rate. The curve bows well above the dashed diagonal. Three points are marked, for thresholds 0.5, 0.3, and 0.17, moving up and to the right as the threshold falls. The two endpoints are marked too: threshold 1 at the bottom left and threshold 0 at the top right." width="441"></p>
+</figure>
+</div>
+</div>
+</div>
+<div style="font-size: 0.85em;">
+<p>Flag a case when <span class="math inline">\(\hat p \ge t\)</span>: <span class="math inline">\(\text{TPR}(t) = P(\hat p \ge t \mid y = 1)\)</span>, <span class="math inline">\(\text{FPR}(t) = P(\hat p \ge t \mid y = 0)\)</span>.</p>
+</div>
+</div><div class="column" style="width:63%;">
+<div style="font-size: 0.95em;">
+<ul>
+<li><span class="hl1">Each point is a threshold.</span> Plot the <strong>true positive rate</strong> (sensitivity) against the <strong>false positive rate</strong> at every <span class="math inline">\(t\)</span>. The marked points include Part I’s default <span class="math inline">\(t = 0.5\)</span> and cost-based <span class="math inline">\(t = 1/6\)</span>.</li>
+<li><span class="hl1">Endpoints:</span> <span class="math inline">\(t = 1\)</span> (above every <span class="math inline">\(\hat p\)</span>) flags no one, giving (0, 0). <span class="math inline">\(t = 0\)</span> (below every <span class="math inline">\(\hat p\)</span>) flags everyone, giving (1, 1).</li>
+<li><strong>Lowering <span class="math inline">\(t\)</span> moves you up and to the right</strong>: more positives caught, more negatives wrongly flagged.</li>
+<li>The <strong>diagonal</strong> means no ranking ability: TPR = FPR at every <span class="math inline">\(t\)</span>, so positives are flagged no more often than negatives (like random guessing). The <strong>top-left corner</strong> is perfect. A curve that is higher at every FPR is better at every threshold.</li>
+<li><span class="hl1">Limitations:</span>
+<ul>
+<li><strong>ROC ignores prevalence.</strong> TPR uses only true positives and FPR only true negatives, so the curve is unchanged if the share of positives changes. Precision mixes the two groups, so it changes.</li>
+<li><strong>ROC ignores the probability values.</strong> Only the <strong>order</strong> of the women matters. Dividing every <span class="math inline">\(\hat p\)</span> by 2, or squaring it, keeps the order. Flagging <span class="math inline">\(\hat p \ge t\)</span> is then the same as flagging <span class="math inline">\(\hat p/2 \ge t/2\)</span> or <span class="math inline">\(\hat p^2 \ge t^2\)</span>: the threshold changes, but the same women are flagged, so the curve is identical. A good ROC does not mean the probabilities themselves are accurate (calibration and probability metrics come later).</li>
+</ul></li>
+</ul>
+</div>
+</div></div>
+</section>
+<section id="auc-a-ranking-probability" class="slide level2 tight smaller">
+<h2>AUC: A Ranking Probability</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href=""></a>roc <span class="ot">&lt;-</span> <span class="fu">roc_points</span>(te<span class="sc">$</span>y, p_te)                       <span class="co"># (threshold, TPR, FPR) at every cutoff</span></span>
+<span id="cb2-2"><a href=""></a>p1 <span class="ot">&lt;-</span> p_te[te<span class="sc">$</span>y <span class="sc">==</span> <span class="dv">1</span>]; p0 <span class="ot">&lt;-</span> p_te[te<span class="sc">$</span>y <span class="sc">==</span> <span class="dv">0</span>]      <span class="co"># scores of true positives and true negatives</span></span>
+<span id="cb2-3"><a href=""></a>auc_pairs <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">outer</span>(p1, p0, <span class="st">"&gt;"</span>)) <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">mean</span>(<span class="fu">outer</span>(p1, p0, <span class="st">"=="</span>))   <span class="co"># share of positive-negative pairs ranked correctly</span></span>
+<span id="cb2-4"><a href=""></a>auc_area  <span class="ot">&lt;-</span> <span class="fu">auc_trap</span>(roc)                          <span class="co"># area under the ROC curve (trapezoids)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+
+<img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Two panels. Left: ROC curves for the glucose-only, four-predictor, and seven-predictor models, with the AUC of each in the legend and the area under the four-predictor curve shaded. Right: smoothed distributions of predicted probabilities for women without and with diabetes; the distribution for women with diabetes sits mostly to the right." width="960"><ul>
+<li><span class="hl1">Score and ranking:</span> a <strong>score</strong> is the model’s output for one woman: here, the predicted probability <span class="math inline">\(\hat p\)</span>. <strong>Ranking</strong> means sorting all women by score; a good model puts women with diabetes above women without. (Performance numbers such as AUC and the Brier score are called <strong>metrics</strong>.)</li>
+<li><span class="hl1">AUC</span> is the <strong>area under the ROC curve</strong> (left), and equally the probability that a randomly chosen positive woman has a <strong>higher</strong> <span class="math inline">\(\hat p\)</span> than a randomly chosen negative woman (ties count half). The less the two score distributions overlap (right), the higher the AUC.</li>
+<li><strong>0.5</strong> means no ranking ability; <strong>1</strong> means perfect ranking. AUC summarizes the whole ROC curve, so it needs <strong>no threshold choice</strong>, and (like the ROC curve) it does not change if the share of positives changes.</li>
+</ul>
+</section>
+<section id="auc-comparing-one-positive-with-one-negative" class="slide level2 tight">
+<h2>AUC: Comparing One Positive with One Negative</h2>
+
+<img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Strip plot of the predicted probabilities of the test women, with women without diabetes in a grey row at the bottom and women with diabetes in a red row at the top. Six random pairs, one woman from each row, are joined by line segments: green when the woman with diabetes has the higher predicted probability, orange when she has the lower one. Because AUC is about 0.86, most pairs are expected to be green." width="1056"><ul>
+<li><span class="hl1">Pairs:</span> pair every woman with diabetes with every woman without: 24,307 pairs. The lines above show 6 random pairs.</li>
+<li><span class="hl1">A pair is correct</span> when the woman with diabetes has the <strong>higher</strong> <span class="math inline">\(\hat p\)</span>. Here 4 of the 6 pairs are correct.</li>
+<li><span class="hl1">AUC is the share of all pairs that are correct:</span> for the four-predictor model it is <strong>0.858</strong>. A randomly chosen woman with diabetes is ranked above a randomly chosen woman without about 86% of the time; guessing would give 50%.</li>
+</ul>
+</section>
+<section id="simulated-illustration-same-roc-very-different-precision" class="slide level2 smaller">
+<h2>Simulated Illustration: Same ROC, Very Different Precision</h2>
+<p><span class="hl1">Setup:</span> the same model is used in two populations. Each woman gets a model <strong>score</strong> (like <span class="math inline">\(\hat p\)</span>; higher = more likely positive). In both, scores of truly positive women are centered at 1.5 and scores of truly negative women at 0, with spread (SD) 1, so the two groups overlap equally. Only the <strong>prevalence</strong> (share truly positive) differs: <strong>30%</strong> vs.&nbsp;<strong>2%</strong>, so the positive group is much smaller in the second population (left panels).</p>
+<p><span class="hl1">Sensitivity</span> (= TPR) = the share of <strong>true positives that are flagged</strong> = TP / (TP + FN). <span class="hl1">Precision</span> = the share of <strong>flagged</strong> cases that are truly positive = TP / (TP + FP).</p>
+
+<img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Four panels. The two stacked panels on the left show model scores per 1,000 women at 30 percent and 2 percent prevalence: negatives (grey) and positives (red) have the same shape in both, but the red area is tiny at 2 percent. The middle panel shows ROC curves for prevalence 30 percent and 2 percent, which lie almost on top of each other. The right panel shows precision against sensitivity for the same two populations: the 30 percent curve is high, and the 2 percent curve is far lower, with precision under 0.2 for most sensitivity values." width="1344"><ul>
+<li><span class="hl1">Middle (ROC):</span> the two curves coincide, with AUC about 0.86 in both. <span class="math inline">\(\text{TPR} = \text{TP}/(\text{TP}+\text{FN})\)</span> uses positives (the red curve) only and <span class="math inline">\(\text{FPR} = \text{FP}/(\text{FP}+\text{TN})\)</span> uses negatives (the gray curve) only, so changing the mix of positives and negatives cannot move them.</li>
+<li><span class="hl1">Right (precision vs.&nbsp;sensitivity):</span> the curves differ a lot, even though the ROC curves coincide. At a given sensitivity, the model catches the same <strong>share</strong> of positives and falsely flags the same <strong>share</strong> of negatives in both populations. But precision depends on how many negatives there are per positive. At 30% prevalence that is about 2.3 negatives per positive; at 2% it is 49. The same FPR then produces far more false alarms than true positives, so precision is low at every sensitivity.</li>
+<li><span class="hl1">Lesson:</span> ROC and AUC measure how well the model <strong>separates</strong> the classes, not how useful its flags are. For rare events, also report <strong>precision and sensitivity at the threshold you will use</strong>, or the precision-sensitivity curve.</li>
+</ul>
+</section>
+<section id="same-roc-very-different-precision-the-counts" class="slide level2 tight">
+<h2>Same ROC, Very Different Precision: The Counts</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Per 1,000 women, flagging everyone with score &gt;= 0.75 (TPR = 0.77, FPR = 0.23 in both populations)</caption>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 16%">
+<col style="width: 24%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Prevalence</th>
+<th style="text-align: center;">Positives</th>
+<th style="text-align: center;">Negatives</th>
+<th style="text-align: center;">Caught (TP)</th>
+<th style="text-align: center;">False alarms (FP)</th>
+<th style="text-align: center;">Precision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">30%</td>
+<td style="text-align: center;">300</td>
+<td style="text-align: center;">700</td>
+<td style="text-align: center;">232</td>
+<td style="text-align: center;">159</td>
+<td style="text-align: center;">59%</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2%</td>
+<td style="text-align: center;">20</td>
+<td style="text-align: center;">980</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">222</td>
+<td style="text-align: center;">7%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><span class="hl1">Same threshold, same rates:</span> it catches about 77% of true cases (TPR) and falsely flags about 23% of non-cases (FPR) in <strong>both</strong> populations, so both have the same ROC point.</li>
+<li><span class="hl1">30% prevalence:</span> there are 300 positives and 700 negatives, so true positives outnumber false alarms and most flagged women are true cases.</li>
+<li><span class="hl1">2% prevalence:</span> there are only 20 positives but <strong>980 negatives</strong>. The same FPR applied to 980 women gives far more false alarms than the few true cases caught, so precision collapses.</li>
+<li><span class="hl1">Lesson:</span> the ROC curve is unchanged, yet the flags are much less useful. Always check precision when the event is rare.</li>
+</ul>
+</section>
+<section id="calibration-do-30-predictions-come-true-30-of-the-time" class="slide level2 tight">
+<h2>Calibration: Do 30% Predictions Come True 30% of the Time?</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center" alt="Calibration plot for the four-predictor model. The horizontal axis is the average predicted probability in each of five equal-sized bins of the test women. The vertical axis is the observed share with diabetes, with 95 percent interval bars. The points lie close to the dashed diagonal line." width="537"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:48%;">
+<ul>
+<li><span class="hl1">What it means:</span> a model is <strong>calibrated</strong> if its probabilities mean what they say. Of the women given about a 30% chance of diabetes, about 30 in 100 should actually have it. The same holds at 10%, 60%, and so on.</li>
+<li><span class="hl1">How to check:</span> (1) sort the test women by <span class="math inline">\(\hat p\)</span>; (2) split them into 5 groups of equal size; (3) for each group, plot the <strong>average <span class="math inline">\(\hat p\)</span></strong> (x) against the <strong>share who actually have diabetes</strong> (y). Points near the dashed diagonal mean well calibrated.</li>
+<li><span class="hl1">Reading the bars:</span> each group has only about 66 women, so the 95% bars are wide. Small gaps inside the bars are chance, not a real problem.</li>
+<li><span class="hl1">Why it matters:</span> Part I’s cost rule <span class="math inline">\(t^* = c_{FP}/(c_{FP}+c_{FN})\)</span> treats <span class="math inline">\(\hat p\)</span> as the true chance of diabetes. If the probabilities are off, the threshold it gives is off too.</li>
+</ul>
+</div></div>
+</section>
+<section id="good-ranking-is-not-the-same-as-good-probabilities" class="slide level2 tight">
+<h2>Good Ranking Is Not the Same as Good Probabilities</h2>
+<ul>
+<li><span class="hl1">Ranking:</span> does the model put women with diabetes above women without? (ROC, AUC.) <span class="hl1">Accurate probabilities:</span> does a <span class="math inline">\(\hat p\)</span> of 0.3 really mean a 30% chance? (Calibration.) A model can do well at one and badly at the other.</li>
+</ul>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Cubing keeps the ranking but breaks the numbers (four-predictor model)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Probabilities</th>
+<th style="text-align: center;">AUC</th>
+<th style="text-align: center;">Brier</th>
+<th style="text-align: center;">Mean predicted</th>
+<th style="text-align: center;">Observed share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">Original</td>
+<td style="text-align: center;">0.858</td>
+<td style="text-align: center;">0.142</td>
+<td style="text-align: center;">0.337</td>
+<td style="text-align: center;">0.328</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Cubed</td>
+<td style="text-align: center;">0.858</td>
+<td style="text-align: center;">0.198</td>
+<td style="text-align: center;">0.139</td>
+<td style="text-align: center;">0.328</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><span class="hl1">Experiment:</span> replace each <span class="math inline">\(\hat p\)</span> by <span class="math inline">\(\hat p^3\)</span> (e.g., 0.5 becomes 0.125). The order of the women does not change, so the <strong>AUC is the same</strong>.</li>
+<li>But the probabilities are now far too small: they average 0.14, while the actual share with diabetes is 0.33. The Brier score is much worse, and the cubed points sit above the diagonal (right): the actual rates are higher than the predicted ones.</li>
+<li><span class="hl1">Takeaway:</span> check <strong>both</strong> ranking and probabilities. Probabilities can be off because of overfitting, because the new population has a different prevalence, or because the model was not built to give probabilities. The fix is to <strong>recalibrate</strong>: adjust the probabilities using validation data.</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-13-1.png" class="quarto-figure quarto-figure-center" alt="Two calibration plots, one above the other. The top panel, original probabilities, has points close to the diagonal. The bottom panel, cubed probabilities, has points far above the diagonal in the middle and upper bins: the predicted probabilities are much smaller than the observed shares." width="537"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="evaluating-the-probabilities-brier-score-and-log-loss" class="slide level2 tight">
+<h2>Evaluating the Probabilities: Brier Score and Log Loss</h2>
+<p><span class="math display">\[
+\text{Brier} = \frac{1}{n}\sum_{i=1}^n (y_i - \hat p_i)^2
+\qquad\qquad
+\text{Log loss} = -\frac{1}{n}\sum_{i=1}^n \Bigl[ y_i \log \hat p_i + (1 - y_i)\log(1 - \hat p_i) \Bigr]
+\]</span></p>
+<div class="columns">
+<div class="column" style="width:58%;">
+<ul>
+<li><span class="hl1">What they measure:</span> the <strong>probability itself</strong>, not a thresholded label. Lower is better. The Brier score is the <strong>mean squared error</strong> of the probabilities, like RMSE for numeric predictions.</li>
+<li><span class="hl1">Proper scoring rules:</span> on average they are lowest when you report the <strong>true</strong> probability, so they reward honest numbers. Accuracy and AUC do not.</li>
+<li><span class="hl1">Log loss punishes confident mistakes:</span> it is infinite if you say <span class="math inline">\(\hat p = 0\)</span> and the event happens (right panel).</li>
+<li><span class="hl1">Baseline:</span> give everyone the training prevalence <span class="math inline">\(\pi\)</span>; its Brier score is about <span class="math inline">\(\pi(1-\pi)\)</span>. The <strong>Brier skill score</strong> <span class="math inline">\(\text{BSS} = 1 - \frac{\text{Brier}_{\text{model}}}{\text{Brier}_{\text{baseline}}}\)</span> acts like a <strong>test-set <span class="math inline">\(R^2\)</span></strong>: 0 means no better than the baseline, and larger values mean a bigger share of the baseline’s error is removed.</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center" alt="Loss as a function of the predicted probability when the woman truly has diabetes (y = 1). The Brier loss falls from 1 to 0 as the prediction goes from 0 to 1. The log loss falls much more steeply and rises toward infinity as the prediction approaches 0." width="518"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="the-scorecard-four-models-on-the-test-set" class="slide level2 tight">
+<h2>The Scorecard: Four Models on the Test Set</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Pima test set: ranking (AUC, higher is better) and probability metrics (Brier and log loss, lower is better)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">AUC</th>
+<th style="text-align: center;">Brier</th>
+<th style="text-align: center;">LogLoss</th>
+<th style="text-align: center;">Brier_skill</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Baseline: training prevalence</td>
+<td style="text-align: center;">0.500</td>
+<td style="text-align: center;">0.221</td>
+<td style="text-align: center;">0.633</td>
+<td style="text-align: center;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Glucose only</td>
+<td style="text-align: center;">0.797</td>
+<td style="text-align: center;">0.160</td>
+<td style="text-align: center;">0.494</td>
+<td style="text-align: center;">0.273</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Four predictors</td>
+<td style="text-align: center;">0.858</td>
+<td style="text-align: center;">0.142</td>
+<td style="text-align: center;">0.448</td>
+<td style="text-align: center;">0.358</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">All seven predictors</td>
+<td style="text-align: center;">0.866</td>
+<td style="text-align: center;">0.139</td>
+<td style="text-align: center;">0.441</td>
+<td style="text-align: center;">0.369</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="columns">
+<div class="column" style="width:56%;">
+<ul>
+<li><span class="hl1">Baseline:</span> AUC is exactly 0.5 (every score ties), and its Brier score, 0.221, is the bar to beat. Every model beats it, with Brier skill from 0.27 to 0.37.</li>
+<li><span class="hl1">Diminishing returns:</span> going from four to all seven predictors moves AUC from 0.858 to 0.866 and Brier from 0.142 to 0.139, a small change.</li>
+<li><span class="hl1">Caution:</span> a modest gain on <strong>one test set</strong> could be luck. Before naming a winner, compare the gain with <strong>test-set noise</strong>.</li>
+</ul>
+</div><div class="column" style="width:44%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-16-1.png" class="quarto-figure quarto-figure-center" alt="Two bar charts comparing the baseline, the glucose-only model, the four-predictor model, and the all-seven-predictor model. Left: AUC, which is 0.5 for the baseline and rises to about 0.80 for glucose only and 0.86 for the four-predictor model. Right: Brier skill, which is 0 for the baseline and rises for the models, with small gains from four to seven predictors." width="537"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="how-much-should-we-trust-a-test-set-metric" class="slide level2 tight">
+<h2>How Much Should We Trust a Test-Set Metric?</h2>
+<p><span class="hl1">Bootstrap, as in earlier lectures:</span> (1) resample the test women with replacement; (2) recompute each model’s metrics; (3) repeat 2,000 times. Compare models on the <strong>same resamples</strong> (paired), because both models see the same noisy cases.</p>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Bootstrap 95% intervals over test women (2,000 resamples)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">2.5%</th>
+<th style="text-align: center;">50%</th>
+<th style="text-align: center;">97.5%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AUC, four predictors</td>
+<td style="text-align: center;">0.817</td>
+<td style="text-align: center;">0.859</td>
+<td style="text-align: center;">0.899</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AUC, glucose only</td>
+<td style="text-align: center;">0.740</td>
+<td style="text-align: center;">0.797</td>
+<td style="text-align: center;">0.848</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Brier, four predictors</td>
+<td style="text-align: center;">0.120</td>
+<td style="text-align: center;">0.141</td>
+<td style="text-align: center;">0.165</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Brier, glucose only</td>
+<td style="text-align: center;">0.137</td>
+<td style="text-align: center;">0.160</td>
+<td style="text-align: center;">0.184</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">AUC gain (four minus glucose)</td>
+<td style="text-align: center;">0.022</td>
+<td style="text-align: center;">0.062</td>
+<td style="text-align: center;">0.103</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Brier gain (glucose minus four)</td>
+<td style="text-align: center;">0.001</td>
+<td style="text-align: center;">0.019</td>
+<td style="text-align: center;">0.037</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-19-1.png" class="quarto-figure quarto-figure-center" alt="Histogram of the bootstrap paired AUC gain of the four-predictor model over the glucose-only model, with a dashed line at zero and solid lines at the 95 percent interval." width="518"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>The <strong>paired AUC gain</strong> has 95% interval 0.022 to 0.103, which excludes zero (dashed line), so the improvement is more than test-set luck. The individual AUC intervals can overlap even then. These intervals reflect <strong>test-sample noise only</strong>: the models were fit once on the training data.</li>
+<li>Report gains in the metric’s own units, with intervals. With only 109 positives, the number of <strong>positives</strong>, not the sample size, limits precision.</li>
+</ul>
+</section>
+<section id="why-one-threshold-treats-the-age-groups-differently" class="slide level2 tight">
+<h2>Why One Threshold Treats the Age Groups Differently</h2>
+
+<img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Two panels, one for women under 30 and one for women 30 and over. Each shows the smoothed distribution of the predicted probabilities for women without diabetes (grey) and with diabetes (red), with a dashed vertical line at the threshold of one sixth and the part to its right shaded. For women under 30 the distributions sit mostly at low probabilities and the line cuts through the middle of the grey curve. For women 30 and over the distributions sit at higher probabilities and the line lies in the left tail of both, so most women are flagged." width="1056"><div style="font-size: 0.9em;">
+<ul>
+<li><span class="hl1">Same model, same threshold:</span> the dashed line is at <span class="math inline">\(\hat p = 1/6\)</span> in both panels. Women to the right of it are flagged.</li>
+<li><span class="hl1">Younger women get lower probabilities:</span> their average <span class="math inline">\(\hat p\)</span> is 0.23, versus 0.5 for women 30 and over. Diabetes is less common in the younger group (0.21 vs.&nbsp;0.5), and age is one of the model’s predictors.</li>
+<li><span class="hl1">So the same line cuts the two groups differently:</span> it flags 42% of the younger women but 85% of the older women. For the older group it sits in the far left of both curves, so it catches almost every case (sensitivity 0.97) but also flags most women without diabetes (false positive rate 0.74). For the younger group these are 0.79 and 0.32.</li>
+</ul>
+</div>
+</section>
+<section id="subgroup-analysis-one-model-one-threshold-different-errors" class="slide level2 tight">
+<h2>Subgroup Analysis: One Model, One Threshold, Different Errors</h2>
+<div style="font-size: 0.85em;">
+<p><span class="hl1">Setup:</span> we keep the <strong>same four-predictor model</strong> and the <strong>same threshold</strong> <span class="math inline">\(t = 1/6\)</span> from Part I (flag a woman when <span class="math inline">\(\hat p \ge 1/6\)</span>, the cost-based threshold when a miss costs 5 times a false alarm), but compute the metrics <strong>separately</strong> for test women under 30 and women 30 and over.</p>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Four-predictor model on the Pima test set, by age group, threshold t = 1/6</caption>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 4%">
+<col style="width: 10%">
+<col style="width: 11%">
+<col style="width: 5%">
+<col style="width: 12%">
+<col style="width: 19%">
+<col style="width: 10%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">n</th>
+<th style="text-align: center;">Positives</th>
+<th style="text-align: center;">Prevalence</th>
+<th style="text-align: center;">AUC</th>
+<th style="text-align: center;">Sensitivity</th>
+<th style="text-align: center;">False positive rate</th>
+<th style="text-align: center;">Precision</th>
+<th style="text-align: center;">Share flagged</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Under 30</td>
+<td style="text-align: center;">197</td>
+<td style="text-align: center;">42</td>
+<td style="text-align: center;">0.21</td>
+<td style="text-align: center;">0.86</td>
+<td style="text-align: center;">0.79</td>
+<td style="text-align: center;">0.32</td>
+<td style="text-align: center;">0.40</td>
+<td style="text-align: center;">0.42</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">30 and over</td>
+<td style="text-align: center;">135</td>
+<td style="text-align: center;">67</td>
+<td style="text-align: center;">0.50</td>
+<td style="text-align: center;">0.80</td>
+<td style="text-align: center;">0.97</td>
+<td style="text-align: center;">0.74</td>
+<td style="text-align: center;">0.57</td>
+<td style="text-align: center;">0.85</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div style="font-size: 0.85em;">
+<ul>
+<li><span class="hl1">Different base rates:</span> <strong>prevalence</strong> (share with diabetes) is 0.21 for women under 30 and 0.5 for the others, so the threshold flags 42% of the first group but 85% of the second.</li>
+<li><span class="hl1">Different error profiles:</span> the same threshold gives <strong>sensitivity</strong> (share of true cases caught) 0.79 vs.&nbsp;0.97 and <strong>false positive rate</strong> (share of non-cases flagged) 0.32 vs.&nbsp;0.74, in the same order (under 30 vs.&nbsp;30 and over). Precision also differs.</li>
+<li><span class="hl1">Ranking is similar:</span> AUC is 0.86 and 0.8, so the model separates cases from non-cases comparably well in both groups. The gap arises because we use <strong>one threshold</strong> for both groups, even though diabetes is <strong>more common</strong> among women 30 and over and <strong>age raises</strong> their predicted probabilities.</li>
+<li><span class="hl1">Limited data:</span> under-30 women have only 42 positive cases, so each group metric is noisy. The next slide asks whether the gaps are real.</li>
+</ul>
+</div>
+</div><div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-22-1.png" class="quarto-figure quarto-figure-center" alt="Grouped bar chart comparing sensitivity, false positive rate, and precision for women under 30 and women 30 and over at threshold 1/6." width="518"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="reading-subgroup-gaps-carefully" class="slide level2 tight">
+<h2>Reading Subgroup Gaps Carefully</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="14_02_evaluating_classifiers_files/figure-revealjs/unnamed-chunk-24-1.png" class="quarto-figure quarto-figure-center" alt="Two histograms of bootstrap gaps between the under-30 group and the 30-and-over group. Top: sensitivity gap. Bottom: false positive rate gap. Each has a dashed line at zero and solid lines marking the 95 percent interval." width="537"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:52%;">
+<div style="font-size: 0.85em;">
+<ul>
+<li><span class="hl1">Question:</span> are the gaps in sensitivity and false positive rate <strong>real</strong>, or could they be sampling noise?</li>
+<li><span class="hl1">Method:</span> resample the women <strong>within each group</strong>, recompute both rates, and take the difference (under 30 minus 30 and over). Repeat 2,000 times.</li>
+<li><span class="hl1">Result:</span> the 95% interval is -0.32 to -0.06 for sensitivity and -0.55 to -0.29 for the false positive rate. The sensitivity interval excludes zero and the false positive rate interval excludes zero (dashed line).</li>
+<li><span class="hl1">In these data:</span> both gaps are real. At <span class="math inline">\(t = 1/6\)</span> the model catches 79% of cases among women under 30 vs.&nbsp;97% for women 30 and over, but falsely flags 32% vs.&nbsp;74% of non-cases. The false alarms fall mostly on women 30 and over, whose base rate is much higher.</li>
+<li><span class="hl1">Deciding what to do:</span> first ask <strong>why</strong> the gap arises: the groups differ in how common diabetes is, and so in their predicted probabilities. If the probabilities are accurate in both groups, <strong>one threshold</strong> gives the lowest total cost, because each woman is judged only by her own <span class="math inline">\(\hat p\)</span>. Making the error rates equal would need a <strong>different threshold for each group</strong>, which raises the total cost. Which to choose depends on <strong>costs and fairness values</strong>, not only statistics. The under-30 group is also small, so we should report the group sizes.</li>
+</ul>
+</div>
+</div></div>
+</section>
+<section id="a-reporting-checklist-for-a-classifier" class="slide level2 tight">
+<h2>A Reporting Checklist for a Classifier</h2>
+<ol type="1">
+<li><strong>Target and positive class</strong>, and the prevalence.</li>
+<li><strong>Honest evaluation:</strong> choose the threshold and tune the model <strong>without</strong> using the test set.</li>
+<li><strong>Baselines:</strong> the majority-class rule (for labels) and the prevalence-only probability (for probabilities).</li>
+<li><strong>Threshold and costs:</strong> how the threshold was chosen, plus the <strong>confusion matrix</strong> with sensitivity and precision, not just accuracy.</li>
+<li><strong>Ranking and probabilities:</strong> ROC and AUC (add the precision-sensitivity curve for rare events); a calibration plot; Brier score and log loss relative to the baseline.</li>
+<li><strong>Uncertainty and subgroups:</strong> bootstrap intervals (paired when comparing models); performance by group, with sample sizes.</li>
+<li><strong>Limits:</strong> where the model should not be used (new prevalence, new populations, changed costs).</li>
+</ol>
+</section>
+<section id="key-takeaways" class="slide level2 tight">
+<h2>Key Takeaways</h2>
+<ul>
+<li><p><span class="hl1">ROC and AUC</span> show performance at <strong>every threshold</strong>. AUC is the probability that a random positive gets a higher score than a random negative (0.5 is chance, 1 is perfect). Both depend only on the <strong>ranking</strong> of the scores.</p></li>
+<li><p><span class="hl1">They are not enough:</span> ROC and AUC ignore prevalence and say little about <strong>precision</strong>, so for rare events also report the precision-sensitivity curve or precision at your threshold.</p></li>
+<li><p><span class="hl1">Ranking is not probability quality:</span> a model can rank well yet give probabilities that are off, so check a <strong>calibration plot</strong> and evaluate the probabilities as well.</p></li>
+<li><p><span class="hl1">Brier score and log loss</span> evaluate the probabilities themselves, and are best read <strong>relative to the baseline</strong> (Brier skill, like a test-set <span class="math inline">\(R^2\)</span>).</p></li>
+<li><p><span class="hl1">Quantify uncertainty:</span> use bootstrap intervals, paired when comparing models, and remember that the number of <strong>positives</strong> limits precision.</p></li>
+<li><p><span class="hl1">Check subgroups:</span> one model and one threshold can have very different error rates across groups. Decide what to do using <strong>costs and fairness values</strong>, not only statistics.</p></li>
+<li><p><span class="hl1">Main message:</span> judge a classifier on <strong>ranking</strong> (ROC, AUC), on <strong>usefulness at the threshold you will use</strong> (sensitivity and precision, which depend on prevalence), and on the <strong>quality of its probabilities</strong>, always with <strong>uncertainty</strong> and <strong>subgroup</strong> checks.</p></li>
+</ul>
+</section>
+<section id="appendix-helper-functions-used-in-the-code" class="slide level2">
+<h2>Appendix: Helper Functions Used in the Code</h2>
+<p>Run this block <strong>first</strong> to execute every example in this deck, including the plots. Then the code on each slide runs as shown.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href=""></a><span class="fu">library</span>(knitr)</span>
+<span id="cb3-2"><a href=""></a><span class="fu">library</span>(MASS)       <span class="co"># Pima.tr, Pima.te</span></span>
+<span id="cb3-3"><a href=""></a></span>
+<span id="cb3-4"><a href=""></a><span class="co"># helper functions used throughout the deck</span></span>
+<span id="cb3-5"><a href=""></a><span class="co"># y = 0/1 outcome, p = predicted probability, t = threshold: flag a case when p &gt;= t</span></span>
+<span id="cb3-6"><a href=""></a>conf_counts <span class="ot">&lt;-</span> <span class="cf">function</span>(y, p, t) {</span>
+<span id="cb3-7"><a href=""></a>  flag <span class="ot">&lt;-</span> p <span class="sc">&gt;=</span> t</span>
+<span id="cb3-8"><a href=""></a>  <span class="fu">c</span>(<span class="at">TP =</span> <span class="fu">sum</span>(flag <span class="sc">&amp;</span> y <span class="sc">==</span> <span class="dv">1</span>), <span class="at">FP =</span> <span class="fu">sum</span>(flag <span class="sc">&amp;</span> y <span class="sc">==</span> <span class="dv">0</span>),</span>
+<span id="cb3-9"><a href=""></a>    <span class="at">FN =</span> <span class="fu">sum</span>(<span class="sc">!</span>flag <span class="sc">&amp;</span> y <span class="sc">==</span> <span class="dv">1</span>), <span class="at">TN =</span> <span class="fu">sum</span>(<span class="sc">!</span>flag <span class="sc">&amp;</span> y <span class="sc">==</span> <span class="dv">0</span>))</span>
+<span id="cb3-10"><a href=""></a>}</span>
+<span id="cb3-11"><a href=""></a><span class="co"># ROC points: one row per threshold, from "flag nobody" (t = Inf) to "flag everybody" (t = -Inf)</span></span>
+<span id="cb3-12"><a href=""></a>roc_points <span class="ot">&lt;-</span> <span class="cf">function</span>(y, p) {</span>
+<span id="cb3-13"><a href=""></a>  ts <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">Inf</span>, <span class="fu">sort</span>(<span class="fu">unique</span>(p), <span class="at">decreasing =</span> <span class="cn">TRUE</span>), <span class="sc">-</span><span class="cn">Inf</span>)</span>
+<span id="cb3-14"><a href=""></a>  <span class="fu">data.frame</span>(<span class="at">t   =</span> ts,</span>
+<span id="cb3-15"><a href=""></a>             <span class="at">TPR =</span> <span class="fu">sapply</span>(ts, <span class="cf">function</span>(t) <span class="fu">mean</span>(p[y <span class="sc">==</span> <span class="dv">1</span>] <span class="sc">&gt;=</span> t)),</span>
+<span id="cb3-16"><a href=""></a>             <span class="at">FPR =</span> <span class="fu">sapply</span>(ts, <span class="cf">function</span>(t) <span class="fu">mean</span>(p[y <span class="sc">==</span> <span class="dv">0</span>] <span class="sc">&gt;=</span> t)))</span>
+<span id="cb3-17"><a href=""></a>}</span>
+<span id="cb3-18"><a href=""></a><span class="co"># AUC from ranks (Mann-Whitney); ties get average ranks</span></span>
+<span id="cb3-19"><a href=""></a>auc_rank <span class="ot">&lt;-</span> <span class="cf">function</span>(y, p) {</span>
+<span id="cb3-20"><a href=""></a>  r <span class="ot">&lt;-</span> <span class="fu">rank</span>(p); n1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(y <span class="sc">==</span> <span class="dv">1</span>); n0 <span class="ot">&lt;-</span> <span class="fu">sum</span>(y <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb3-21"><a href=""></a>  (<span class="fu">sum</span>(r[y <span class="sc">==</span> <span class="dv">1</span>]) <span class="sc">-</span> n1 <span class="sc">*</span> (n1 <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">/</span> (n1 <span class="sc">*</span> n0)</span>
+<span id="cb3-22"><a href=""></a>}</span>
+<span id="cb3-23"><a href=""></a><span class="co"># AUC as the trapezoid area under the ROC points</span></span>
+<span id="cb3-24"><a href=""></a>auc_trap <span class="ot">&lt;-</span> <span class="cf">function</span>(roc) <span class="fu">sum</span>(<span class="fu">diff</span>(roc<span class="sc">$</span>FPR) <span class="sc">*</span> (<span class="fu">head</span>(roc<span class="sc">$</span>TPR, <span class="sc">-</span><span class="dv">1</span>) <span class="sc">+</span> <span class="fu">tail</span>(roc<span class="sc">$</span>TPR, <span class="sc">-</span><span class="dv">1</span>)) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb3-25"><a href=""></a><span class="co"># proper scoring rules for probabilities</span></span>
+<span id="cb3-26"><a href=""></a>brier   <span class="ot">&lt;-</span> <span class="cf">function</span>(y, p) <span class="fu">mean</span>((y <span class="sc">-</span> p)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-27"><a href=""></a>logloss <span class="ot">&lt;-</span> <span class="cf">function</span>(y, p) <span class="sc">-</span><span class="fu">mean</span>(y <span class="sc">*</span> <span class="fu">log</span>(p) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> y) <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">1</span> <span class="sc">-</span> p))</span>
+<span id="cb3-28"><a href=""></a><span class="co"># binned calibration table: average predicted probability vs. observed rate in each bin</span></span>
+<span id="cb3-29"><a href=""></a>cal_table <span class="ot">&lt;-</span> <span class="cf">function</span>(y, p, <span class="at">nbins =</span> <span class="dv">5</span>) {</span>
+<span id="cb3-30"><a href=""></a>  brk <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">quantile</span>(p, <span class="at">probs =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">length.out =</span> nbins <span class="sc">+</span> <span class="dv">1</span>)))</span>
+<span id="cb3-31"><a href=""></a>  bin <span class="ot">&lt;-</span> <span class="fu">cut</span>(p, <span class="at">breaks =</span> brk, <span class="at">include.lowest =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-32"><a href=""></a>  <span class="fu">data.frame</span>(<span class="at">pred =</span> <span class="fu">as.vector</span>(<span class="fu">tapply</span>(p, bin, mean)),</span>
+<span id="cb3-33"><a href=""></a>             <span class="at">obs  =</span> <span class="fu">as.vector</span>(<span class="fu">tapply</span>(y, bin, mean)),</span>
+<span id="cb3-34"><a href=""></a>             <span class="at">n    =</span> <span class="fu">as.vector</span>(<span class="fu">table</span>(bin)))</span>
+<span id="cb3-35"><a href=""></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="14_02_evaluating_classifiers_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1400,
+
+        height: 788,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
