@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sampling Distribution OLS Simulation</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"></script>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #f8f9fc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 12px 16px;
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+h1 { font-size: 1.25rem; color: #1a2744; font-weight: 700; margin-bottom: 4px; text-align: center; }
+.subtitle { font-size: 0.78rem; color: #556; margin-bottom: 14px; text-align: center; max-width: 700px; line-height: 1.4; }
+
+.main-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 1100px;
+  margin-bottom: 12px;
+  align-items: stretch;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 2px solid #dde3f0;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03), 0 2px 4px -1px rgba(0,0,0,0.02);
+}
+.panel-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #1a2744;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+  text-align: center;
+}
+#ctrl-panel   { border-color: #1a2744; }
+#scatter-panel { border-color: #e07b39; }
+#dist-panel    { border-color: #2a7f62; }
+
+.canvas-container {
+  position: relative;
+  width: 100%;
+  flex-grow: 1;
+  min-height: 200px;
+  background: #fafbfc;
+  border-radius: 6px;
+  border: 1px solid #f0f2f7;
+  overflow: hidden;
+}
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ctrl-group { margin-bottom: 12px; }
+.ctrl-label {
+  font-size: 0.72rem; color: #444; margin-bottom: 5px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.ctrl-label strong { color: #1a2744; }
+.ctrl-val { color: #e07b39; font-weight: 700; min-width: 32px; text-align: right; }
+input[type=range] {
+  width: 100%; accent-color: #1a2744;
+  height: 6px; cursor: pointer;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  outline: none;
+}
+
+/* Fixed-x indicator badge */
+.fixed-x-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #eef1fa;
+  border: 1.5px solid #1a2744;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.68rem;
+  color: #1a2744;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.fixed-x-badge .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #1a2744;
+  flex-shrink: 0;
+}
+.fixed-x-badge.active { background: #d4edda; border-color: #2a7f62; color: #1e7e34; }
+.fixed-x-badge.active .dot { background: #2a7f62; }
+
+.se-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: auto;
+}
+.se-box {
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+}
+.se-box.theory { background: #e8ecf5; border: 1.5px solid #1a2744; }
+.se-box.sim    { background: #e8f4f0; border: 1.5px solid #2a7f62; }
+.se-box-label  { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+.se-box.theory .se-box-label { color: #1a2744; }
+.se-box.sim    .se-box-label { color: #2a7f62; }
+.se-box-val    { font-size: 1.15rem; font-weight: 700; }
+.se-box.theory .se-box-val { color: #1a2744; }
+.se-box.sim    .se-box-val { color: #2a7f62; }
+.se-box-sub    { font-size: 0.62rem; color: #667; margin-top: 1px; }
+
+.match-badge {
+  grid-column: 1/-1;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-top: 6px;
+  transition: all 0.2s ease;
+}
+.match-badge.good { background: #d4edda; color: #1e7e34; border: 1px solid #c3e6cb; }
+.match-badge.ok   { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+.match-badge.poor { background: #fde8e8; color: #c0392b; border: 1px solid #f5c6cb; }
+
+.info-row {
+  display: flex; gap: 10px; justify-content: center;
+  margin-bottom: 10px; flex-wrap: wrap;
+}
+.badge {
+  background: white; border: 1.5px solid #dde3f0;
+  border-radius: 20px; padding: 4px 14px;
+  font-size: 0.72rem; color: #1a2744; font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+.badge span { color: #e07b39; }
+
+.btn-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+button {
+  background: #1a2744; color: white; border: none;
+  border-radius: 8px; padding: 8px 18px;
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  box-shadow: 0 2px 4px rgba(26, 39, 68, 0.15);
+}
+button:hover { background: #253660; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(26, 39, 68, 0.2); }
+button:active { transform: translateY(0); }
+button.secondary {
+  background: white; color: #1a2744; border: 1.5px solid #1a2744;
+  box-shadow: none;
+}
+button.secondary:hover { background: #f0f3fa; }
+
+.caption {
+  font-size: 0.72rem; color: #444; text-align: center;
+  width: 100%; max-width: 920px; line-height: 1.5; min-height: 48px;
+  background: white; border: 1.5px solid #dde3f0;
+  border-radius: 10px; padding: 8px 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.caption strong { color: #1a2744; }
+
+.stat-row {
+  display: flex; justify-content: space-around; margin-top: 8px;
+  font-size: 0.68rem; color: #555;
+}
+.stat-row span { font-weight: 700; color: #e07b39; }
+
+.main-layout {
+  overflow-x: auto;
+}
+</style>
+</head>
+<body>
+
+<h1>Verifying the Theory via Simulation</h1>
+<p class="subtitle">
+  Theory predicts \(\text{SE}(\widehat{\beta}_1) = \sigma/\sqrt{n}s_{x}\), when \(\sigma\) is known and the \(x\) values are <strong>fixed</strong>.
+  Only the errors \(e\) (and accordingly the \(y\)) are redrawn across all simulations.
+</p>
+
+<div class="main-layout">
+
+  <!-- ① Controls Panel -->
+  <div class="panel" id="ctrl-panel">
+    <div class="panel-title">① Parameters</div>
+
+    <!-- Fixed-x status indicator -->
+    <div class="fixed-x-badge" id="fixed-x-badge">
+      <div class="dot"></div>
+      <span id="fixed-x-label">x values: not yet drawn</span>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label">
+        Sample size &nbsp;<strong>n</strong>
+        <span class="ctrl-val" id="lbl-n">30</span>
+      </div>
+      <input type="range" id="sl-n" min="10" max="200" step="5" value="30">
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label">
+        Error SD &nbsp;\(\sigma\)
+        <span class="ctrl-val" id="lbl-sig">5</span>
+      </div>
+      <input type="range" id="sl-sig" min="1" max="20" step="0.5" value="5">
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label">
+        x spread &nbsp;\([1, x_{\text{max}}]\)
+        <span class="ctrl-val" id="lbl-xmax">10</span>
+      </div>
+      <input type="range" id="sl-xmax" min="2" max="20" step="1" value="10">
+    </div>
+
+    <hr style="border:none;border-top:1px solid #f0f2f7;margin:10px 0;">
+
+    <!-- Theory vs simulation SE -->
+    <div class="panel-title" style="margin-bottom:6px;">② SE Comparison</div>
+    <div class="se-compare">
+      <div class="se-box theory">
+        <div class="se-box-label">Theory</div>
+        <div class="se-box-val" id="se-theory">—</div>
+        <div class="se-box-sub">\(\sigma/\sqrt{n}s_{x}\)</div>
+      </div>
+      <div class="se-box sim">
+        <div class="se-box-label">Simulation</div>
+        <div class="se-box-val" id="se-sim">—</div>
+        <div class="se-box-sub">SD of all the \(\widehat{\beta}_1\)s</div>
+      </div>
+      <div class="match-badge" id="match-badge">Run simulation to compare</div>
+    </div>
+  </div>
+
+  <!-- ③ Latest sample scatter -->
+  <div class="panel" id="scatter-panel">
+    <div class="panel-title">③ Latest Sample + Fitted Line</div>
+    <div class="canvas-container">
+      <canvas id="scat-canvas"></canvas>
+    </div>
+    <div class="stat-row">
+      <div>slope &nbsp;<span id="last-slope">—</span></div>
+      <div>intercept &nbsp;<span id="last-inter">—</span></div>
+      <div>theory SE &nbsp;<span id="last-se">—</span></div>
+    </div>
+  </div>
+
+  <!-- ④ Sampling distribution -->
+  <div class="panel" id="dist-panel">
+    <div class="panel-title">④ Sampling Distribution of \(\widehat{\beta}_1\)</div>
+    <div class="canvas-container">
+      <canvas id="dist-canvas"></canvas>
+    </div>
+    <div class="stat-row">
+      <div>samples &nbsp;<span id="n-samp">0</span></div>
+      <div>mean &nbsp;<span id="dist-mean">—</span></div>
+      <div>SD (empirical SE) &nbsp;<span id="dist-sd">—</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Info badges -->
+<div class="info-row">
+  <div class="badge">True \(\beta_0\) = <span>5</span></div>
+  <div class="badge">True \(\beta_1\) = <span>2.5</span></div>
+  <div class="badge">Simulations: <span id="sim-count">0</span></div>
+</div>
+
+<!-- Buttons -->
+<div class="btn-row">
+  <button id="btn-one">▶ Draw One Sample</button>
+  <button id="btn-100">⚡ Run 500 Simulations</button>
+  <button class="secondary" id="btn-reset">↺ Reset</button>
+</div>
+
+<div class="caption" id="cap">
+  Adjust the sliders to set the sample size, error SD, and x-range.
+  Then press <strong>Draw One Sample</strong> — this fixes the x values for all subsequent draws.
+</div>
+
+<script>
+// ── Constants ─────────────────────────────────────────────────
+const TRUE_B0 = 5, TRUE_B1 = 2.5;
+const C = {
+  navy:  '#1a2744', orange: '#e07b39', green: '#2a7f62',
+  faint: 'rgba(42,127,98,0.15)', lgray: '#eef1f6'
+};
+
+// ── State ─────────────────────────────────────────────────────
+let slopes = [], animId = null;
+let lastSample = null;
+let fixedXs = null;   // ← THE KEY ADDITION: fixed x values, set on first draw
+
+// ── High-DPI Canvas Resizing ──────────────────────────────────
+function resizeAndScaleCanvas(canvas) {
+  const container = canvas.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = container.getBoundingClientRect();
+  canvas.width  = rect.width  * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.resetTransform();
+  ctx.scale(dpr, dpr);
+  return { W: rect.width, H: rect.height, ctx };
+}
+
+// ── RNG Normal distribution ───────────────────────────────────
+function randn() {
+  let u=0, v=0;
+  while(!u) u=Math.random(); while(!v) v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+
+// ── Read parameter sliders ────────────────────────────────────
+function params() {
+  return {
+    n:    +document.getElementById('sl-n').value,
+    sig:  +document.getElementById('sl-sig').value,
+    xmax: +document.getElementById('sl-xmax').value,
+  };
+}
+
+// ── OLS ───────────────────────────────────────────────────────
+function ols(xs, ys) {
+  const n = xs.length;
+  const mx = xs.reduce((a,b)=>a+b)/n;
+  const my = ys.reduce((a,b)=>a+b)/n;
+  let num=0, den=0;
+  for(let i=0;i<n;i++){num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2;}
+  const slope = num/den, inter = my - slope*mx;
+  return { slope, inter, sxx: den };
+}
+
+// ── Theoretical SE using the ACTUAL fixed x values ────────────
+// When fixedXs exists we use their exact Sxx; otherwise fall back to
+// the uniform-distribution approximation (used for the slider preview).
+function theoreticalSE(p) {
+  if (fixedXs) {
+    const mx = fixedXs.reduce((a,b)=>a+b)/fixedXs.length;
+    const sxx = fixedXs.reduce((a,x)=>a+(x-mx)**2, 0);
+    return p.sig / Math.sqrt(sxx);
+  }
+  // Approximation before x values are drawn
+  const sxx = p.n * (p.xmax - 1) * (p.xmax - 1) / 12;
+  return p.sig / Math.sqrt(sxx);
+}
+
+// ── Draw fixed x values once; reuse every subsequent call ─────
+function getOrCreateXs(p) {
+  if (!fixedXs || fixedXs.length !== p.n) {
+    // First draw (or n changed via reset): sample x values once
+    fixedXs = Array.from({length: p.n}, () => 1 + Math.random() * (p.xmax - 1));
+    updateFixedXBadge(true);
+  }
+  return fixedXs;
+}
+
+// ── Update the fixed-x status indicator ──────────────────────
+function updateFixedXBadge(isFixed) {
+  const badge = document.getElementById('fixed-x-badge');
+  const label = document.getElementById('fixed-x-label');
+  if (isFixed && fixedXs) {
+    badge.className = 'fixed-x-badge active';
+    const p = params();
+    const mx = fixedXs.reduce((a,b)=>a+b)/fixedXs.length;
+    const sxx = fixedXs.reduce((a,x)=>a+(x-mx)**2, 0);
+    label.textContent = `x fixed (n=${fixedXs.length}, Sxx=${sxx.toFixed(1)})`;
+  } else {
+    badge.className = 'fixed-x-badge';
+    label.textContent = 'x values: not yet drawn';
+  }
+}
+
+// ── Generate sample: fixed x, fresh ε each time ───────────────
+function genSample(p) {
+  const xs = getOrCreateXs(p);
+  const ys = xs.map(x => TRUE_B0 + TRUE_B1*x + randn()*p.sig);
+  return { xs, ys };
+}
+
+// ── Draw scatter ──────────────────────────────────────────────
+function drawScatter(xs, ys, fit, p) {
+  const cv = document.getElementById('scat-canvas');
+  const { W, H, ctx } = resizeAndScaleCanvas(cv);
+  ctx.clearRect(0,0,W,H);
+
+  const xmn=0, xmx=p.xmax+1;
+  const allY = ys.concat([TRUE_B0, TRUE_B0+TRUE_B1*xmx]);
+  const ymn = Math.min(...allY)-3, ymx = Math.max(...allY)+3;
+
+  const paddingLeft=32, paddingRight=10, paddingTop=8, paddingBottom=22;
+  const px = x => paddingLeft + (x-xmn)/(xmx-xmn)*(W-paddingLeft-paddingRight);
+  const py = y => H - paddingBottom - (y-ymn)/(ymx-ymn)*(H-paddingTop-paddingBottom);
+
+  // Gridlines
+  ctx.strokeStyle=C.lgray; ctx.lineWidth=1;
+  for(let g=Math.ceil(ymn/10)*10; g<=ymx; g+=10){
+    ctx.beginPath(); ctx.moveTo(paddingLeft,py(g)); ctx.lineTo(W-paddingRight,py(g)); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle='#ccd2e0'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(paddingLeft, paddingTop);
+  ctx.lineTo(paddingLeft, H-paddingBottom);
+  ctx.lineTo(W-paddingRight, H-paddingBottom);
+  ctx.stroke();
+
+  // True line (dashed navy)
+  ctx.strokeStyle=C.navy; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+  ctx.beginPath();
+  ctx.moveTo(px(1), py(TRUE_B0+TRUE_B1*1));
+  ctx.lineTo(px(p.xmax), py(TRUE_B0+TRUE_B1*p.xmax));
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Fitted line (solid orange)
+  ctx.strokeStyle=C.orange; ctx.lineWidth=2.2;
+  ctx.beginPath();
+  ctx.moveTo(px(1), py(fit.inter+fit.slope*1));
+  ctx.lineTo(px(p.xmax), py(fit.inter+fit.slope*p.xmax));
+  ctx.stroke();
+
+  // Points — fixed x positions get vertical tick marks to emphasise they don't move
+  xs.forEach((x,i)=>{
+    // Faint vertical guide to show x is fixed
+    ctx.strokeStyle='rgba(26,39,68,0.07)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(px(x), H-paddingBottom); ctx.lineTo(px(x), py(ys[i])); ctx.stroke();
+
+    // Data point
+    ctx.fillStyle=C.orange; ctx.globalAlpha=0.6;
+    ctx.beginPath(); ctx.arc(px(x), py(ys[i]), 3.5, 0, 2*Math.PI); ctx.fill();
+    ctx.globalAlpha=1;
+  });
+
+  // Legend
+  ctx.font='9px system-ui, sans-serif'; ctx.textAlign='left';
+  ctx.strokeStyle=C.navy; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(38,14); ctx.lineTo(60,14); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=C.navy; ctx.fillText('true line', 64, 17);
+  ctx.strokeStyle=C.orange; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(38,28); ctx.lineTo(60,28); ctx.stroke();
+  ctx.fillStyle=C.orange; ctx.fillText('fitted line', 64, 31);
+
+  // Axis labels
+  ctx.fillStyle='#778'; ctx.font='9px system-ui, sans-serif'; ctx.textAlign='center';
+  ctx.fillText('x', W/2+10, H-4);
+  ctx.save(); ctx.translate(10, H/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('y', 0, 0); ctx.restore();
+}
+
+// ── Draw sampling distribution ────────────────────────────────
+function drawDist(slopes) {
+  const cv = document.getElementById('dist-canvas');
+  const { W, H, ctx } = resizeAndScaleCanvas(cv);
+  ctx.clearRect(0,0,W,H);
+  if(slopes.length<2) return;
+
+  const mn=Math.min(...slopes), mx=Math.max(...slopes);
+  const pad=(mx-mn)*0.25 || 0.1;
+  const lo=mn-pad, hi=mx+pad;
+  const nB=30, bins=new Array(nB).fill(0);
+  slopes.forEach(s=>{
+    const b=Math.min(nB-1,Math.floor((s-lo)/(hi-lo)*nB)); bins[b]++;
+  });
+  const mxB=Math.max(...bins);
+
+  const paddingLeft=24, paddingRight=10, paddingTop=8, paddingBottom=22;
+  const px=v=>paddingLeft+(v-lo)/(hi-lo)*(W-paddingLeft-paddingRight);
+  const py=v=>H-paddingBottom-v/(mxB*1.15)*(H-paddingTop-paddingBottom);
+  const bw=(W-paddingLeft-paddingRight)/nB;
+
+  bins.forEach((b,i)=>{
+    const x=paddingLeft+i*bw, y=py(b);
+    ctx.fillStyle=C.faint; ctx.fillRect(x+1,y,bw-2,H-paddingBottom-y);
+    ctx.strokeStyle=C.green; ctx.lineWidth=0.7; ctx.strokeRect(x+1,y,bw-2,H-paddingBottom-y);
+  });
+
+  // True β₁
+  ctx.strokeStyle=C.navy; ctx.lineWidth=2; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(px(TRUE_B1),paddingTop); ctx.lineTo(px(TRUE_B1),H-paddingBottom); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Mean of β̂₁
+  const mean=slopes.reduce((a,b)=>a+b)/slopes.length;
+  ctx.strokeStyle=C.orange; ctx.lineWidth=1.5; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(px(mean),paddingTop); ctx.lineTo(px(mean),H-paddingBottom); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Empirical SD bracket
+  const sd=Math.sqrt(slopes.reduce((a,b)=>a+(b-mean)**2,0)/(slopes.length-1));
+  const bkY=H-7;
+  ctx.strokeStyle=C.green; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(px(mean-sd),bkY); ctx.lineTo(px(mean+sd),bkY); ctx.stroke();
+  [px(mean-sd),px(mean+sd)].forEach(x=>{
+    ctx.beginPath(); ctx.moveTo(x,bkY-4); ctx.lineTo(x,bkY+4); ctx.stroke();
+  });
+
+  // Baseline
+  ctx.strokeStyle='#ccd2e0'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(paddingLeft,H-paddingBottom); ctx.lineTo(W-paddingRight,H-paddingBottom); ctx.stroke();
+
+  ctx.fillStyle='#778'; ctx.font='8px system-ui, sans-serif'; ctx.textAlign='center';
+  [lo,(lo+hi)/2,hi].forEach(v=>ctx.fillText(v.toFixed(2),px(v),H-11));
+
+  // Legend
+  ctx.font='8px system-ui, sans-serif'; ctx.textAlign='left';
+  ctx.strokeStyle=C.navy; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(30,12); ctx.lineTo(46,12); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=C.navy; ctx.fillText('true β₁', 50, 15);
+  ctx.strokeStyle=C.orange; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(30,24); ctx.lineTo(46,24); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=C.orange; ctx.fillText('mean of β̂₁', 50, 27);
+
+  document.getElementById('dist-mean').textContent=mean.toFixed(3);
+  document.getElementById('dist-sd').textContent=sd.toFixed(3);
+  document.getElementById('n-samp').textContent=slopes.length;
+}
+
+// ── SE comparison panel ───────────────────────────────────────
+function updateSECompare(p) {
+  const seT = theoreticalSE(p);
+  document.getElementById('se-theory').textContent = seT.toFixed(4);
+
+  if(slopes.length>1){
+    const mean=slopes.reduce((a,b)=>a+b)/slopes.length;
+    const seS=Math.sqrt(slopes.reduce((a,b)=>a+(b-mean)**2,0)/(slopes.length-1));
+    document.getElementById('se-sim').textContent=seS.toFixed(4);
+    document.getElementById('sim-count').textContent=slopes.length;
+
+    const ratio=seS/seT;
+    const badge=document.getElementById('match-badge');
+    if(Math.abs(ratio-1)<0.08){
+      badge.className='match-badge good';
+      badge.textContent=`✓ Theory and simulation agree! (ratio = ${ratio.toFixed(2)})`;
+    } else if(Math.abs(ratio-1)<0.18){
+      badge.className='match-badge ok';
+      badge.textContent=`≈ Close match — run more simulations (ratio = ${ratio.toFixed(2)})`;
+    } else {
+      badge.className='match-badge poor';
+      badge.textContent=`⚠ Need more simulations (ratio = ${ratio.toFixed(2)})`;
+    }
+  } else {
+    document.getElementById('se-sim').textContent='—';
+    const badge=document.getElementById('match-badge');
+    badge.className='match-badge ok';
+    badge.textContent='Run simulations to compare';
+  }
+}
+
+// ── Caption ───────────────────────────────────────────────────
+function setCaption(state, extra) {
+  const el=document.getElementById('cap');
+  const p=params();
+  const seT=theoreticalSE(p).toFixed(4);
+  let html='';
+  if(state==='init'){
+    html=`Adjust sliders then press <strong>Draw One Sample</strong>. The first draw fixes the \\(x\\) values; only \\(\\varepsilon\\) varies in subsequent draws. With \\(\\sigma\\) = ${p.sig}, theory predicts \\(\\text{SE}(\\widehat{\\beta}_1)\\) = <strong>${seT}</strong>.`;
+  } else if(state==='one' && extra){
+    html=`One draw (fixed \\(x\\), fresh \\(\\varepsilon\\)): fitted slope = <strong>${extra.slope}</strong>, intercept = <strong>${extra.inter}</strong>. Using true \\(\\sigma\\) = ${p.sig} and exact \\(S_{xx}\\), theoretical SE = <strong>${extra.seT}</strong>. Orange = fitted; dashed navy = true line.`;
+  } else if(state==='many' && extra){
+    html=`After ${slopes.length} simulations (same \\(x\\), independent \\(\\varepsilon\\) each time): empirical SD of \\(\\widehat{\\beta}_1\\) = <strong>${extra.seS}</strong> vs theoretical \\(\\text{SE}\\) = <strong>${extra.seT}</strong>. ${Math.abs(extra.seS/extra.seT-1)<0.08?'The formula works! ✓':'Try more simulations for a closer match.'}`;
+  } else if(state==='param'){
+    html=`Parameters changed — x values have been <strong>reset</strong>. With \\(\\sigma\\) = ${p.sig}, theoretical \\(\\text{SE}\\) ≈ <strong>${seT}</strong>. Press <strong>Draw One Sample</strong> to fix new x values.`;
+  }
+  el.innerHTML=html;
+  if(window.MathJax) MathJax.typesetPromise([el]);
+}
+
+// ── Run one simulation iteration ──────────────────────────────
+function runOne() {
+  const p=params();
+  const {xs,ys}=genSample(p);   // xs are fixed after first call
+  const fit=ols(xs,ys);
+  slopes.push(fit.slope);
+
+  lastSample={xs,ys,fit};
+
+  drawScatter(xs,ys,fit,p);
+  drawDist(slopes);
+  updateSECompare(p);
+
+  const seT=theoreticalSE(p);
+  document.getElementById('last-slope').textContent=fit.slope.toFixed(3);
+  document.getElementById('last-inter').textContent=fit.inter.toFixed(3);
+  document.getElementById('last-se').textContent=seT.toFixed(4);
+
+  return {...fit, seT};
+}
+
+// ── Reset ─────────────────────────────────────────────────────
+function init() {
+  if(animId){clearTimeout(animId);animId=null;}
+  slopes=[];
+  lastSample=null;
+  fixedXs=null;                  // ← clear the fixed xs on reset
+  updateFixedXBadge(false);
+
+  ['scat-canvas','dist-canvas'].forEach(id=>{
+    const cv=document.getElementById(id);
+    cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  });
+
+  document.getElementById('last-slope').textContent='—';
+  document.getElementById('last-inter').textContent='—';
+  document.getElementById('last-se').textContent='—';
+  document.getElementById('dist-mean').textContent='—';
+  document.getElementById('dist-sd').textContent='—';
+  document.getElementById('n-samp').textContent='0';
+  document.getElementById('sim-count').textContent='0';
+  document.getElementById('se-sim').textContent='—';
+  updateSECompare(params());
+  setCaption('init');
+}
+
+// ── Resize handler ────────────────────────────────────────────
+window.addEventListener('resize', ()=>{
+  const p=params();
+  if(lastSample) drawScatter(lastSample.xs,lastSample.ys,lastSample.fit,p);
+  if(slopes.length>0) drawDist(slopes);
+});
+
+// ── Slider listeners — changing n or xmax resets fixed xs ─────
+['sl-n','sl-xmax'].forEach(id=>{
+  const sl=document.getElementById(id);
+  const lbl=document.getElementById('lbl-'+id.replace('sl-',''));
+  sl.addEventListener('input',()=>{
+    lbl.textContent=sl.value;
+    // n or xmax changed: old x values are invalid, reset everything
+    if(fixedXs){
+      slopes=[];
+      lastSample=null;
+      fixedXs=null;
+      updateFixedXBadge(false);
+      ['scat-canvas','dist-canvas'].forEach(id=>{
+        const cv=document.getElementById(id);
+        cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+      });
+      document.getElementById('last-slope').textContent='—';
+      document.getElementById('last-inter').textContent='—';
+      document.getElementById('last-se').textContent='—';
+      document.getElementById('dist-mean').textContent='—';
+      document.getElementById('dist-sd').textContent='—';
+      document.getElementById('n-samp').textContent='0';
+      document.getElementById('sim-count').textContent='0';
+      document.getElementById('se-sim').textContent='—';
+    }
+    setCaption('param');
+    updateSECompare(params());
+  });
+});
+
+// σ slider does NOT invalidate fixed xs (x values don't depend on σ)
+document.getElementById('sl-sig').addEventListener('input',()=>{
+  document.getElementById('lbl-sig').textContent=document.getElementById('sl-sig').value;
+  setCaption(fixedXs ? 'one' : 'init', null);
+  updateSECompare(params());
+});
+
+// ── Button handlers ────────────────────────────────────────────
+document.getElementById('btn-one').addEventListener('click',()=>{
+  if(animId){clearTimeout(animId);animId=null;}
+  const fit=runOne();
+  setCaption('one',{slope:fit.slope.toFixed(3),inter:fit.inter.toFixed(3),seT:fit.seT.toFixed(4)});
+});
+
+document.getElementById('btn-100').addEventListener('click',()=>{
+  if(animId) return;
+  const target=500; let done=0;
+  function step(){
+    const batchSize=done<50?1:done<150?5:20;
+    const batch=Math.min(batchSize,target-done);
+    for(let i=0;i<batch;i++){runOne();done++;}
+    if(done<target) animId=setTimeout(step,done<50?80:done<150?40:15);
+    else {
+      animId=null;
+      const p=params();
+      const mean=slopes.reduce((a,b)=>a+b)/slopes.length;
+      const seS=Math.sqrt(slopes.reduce((a,b)=>a+(b-mean)**2,0)/(slopes.length-1));
+      setCaption('many',{seS:seS.toFixed(4),seT:theoreticalSE(p).toFixed(4)});
+    }
+  }
+  step();
+});
+
+document.getElementById('btn-reset').addEventListener('click', init);
+
+// Boot
+init();
+</script>
+</body>
+</html>

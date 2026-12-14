@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f8f9fc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 10px 8px;
+}
+h1 { font-size: 1.15rem; color: #1a2744; font-weight: 700; margin-bottom: 3px; }
+.subtitle { font-size: 0.73rem; color: #667; margin-bottom: 12px; text-align: center; max-width: 700px; }
+.layout {
+  display: grid;
+  grid-template-columns: 220px 52px 220px 52px 310px;
+  align-items: center;
+  width: 100%;
+  max-width: 870px;
+  margin-bottom: 10px;
+  gap: 0;
+}
+.panel {
+  background: white;
+  border: 2px solid #dde3f0;
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+.panel-title { font-size: 0.65rem; font-weight: 700; color: #1a2744; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+#pop-panel  { border-color: #1a2744; }
+#samp-panel { border-color: #e07b39; }
+#ci-panel   { border-color: #2a7f62; }
+.arrow-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.arrow-label { font-size: 0.6rem; color: #888; text-align: center; max-width: 50px; line-height: 1.3; }
+canvas { display: block; border-radius: 5px; }
+.stat-box { margin-top: 5px; font-size: 0.68rem; color: #555; line-height: 1.5; }
+.stat-val { font-size: 1.05rem; font-weight: 700; color: #e07b39; }
+.stat-cover { font-size: 0.68rem; font-weight: 700; }
+.info-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
+.badge { background: white; border: 1.5px solid #dde3f0; border-radius: 20px; padding: 3px 12px; font-size: 0.7rem; color: #1a2744; font-weight: 600; }
+.badge span { color: #e07b39; }
+.badge.green span { color: #2a7f62; }
+.badge.red span   { color: #c0392b; }
+.btn-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
+button { background: #1a2744; color: white; border: none; border-radius: 6px; padding: 6px 16px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+button:hover { background: #253660; transform: translateY(-1px); }
+button.secondary { background: white; color: #1a2744; border: 1.5px solid #1a2744; }
+button.secondary:hover { background: #f0f3fa; }
+.caption { font-size: 0.72rem; color: #444; text-align: center; max-width: 760px; line-height: 1.5; min-height: 32px; background: white; border: 1.5px solid #dde3f0; border-radius: 8px; padding: 5px 14px; }
+.caption strong { color: #1a2744; }
+.ctrl-row { display: flex; gap: 14px; justify-content: center; align-items: center; margin-bottom: 8px; font-size: 0.72rem; color: #555; flex-wrap: wrap; }
+.ctrl-row label { display: flex; align-items: center; gap: 5px; }
+.ctrl-row select { font-size: 0.72rem; border: 1.5px solid #dde3f0; border-radius: 6px; padding: 3px 6px; background: white; color: #1a2744; cursor: pointer; }
+</style>
+
+<h1>From Sample to Confidence Interval</h1>
+<p class="subtitle">Each sample gives a different CI. Over many samples, <em>95% of CIs should contain the true slope</em> — that's what confidence level means.</p>
+
+<div class="layout">
+
+  <div class="panel" id="pop-panel">
+    <div class="panel-title">① Population</div>
+    <canvas id="pop-canvas" width="200" height="120"></canvas>
+    <div class="stat-box">True slope &nbsp;<strong style="color:#1a2744">β₁ = 2.50</strong></div>
+  </div>
+
+  <div class="arrow-col">
+    <svg width="46" height="40" viewBox="0 0 46 40">
+      <defs><marker id="a1" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1a2744"/></marker></defs>
+      <line x1="4" y1="20" x2="37" y2="20" stroke="#1a2744" stroke-width="2" marker-end="url(#a1)"/>
+    </svg>
+    <div class="arrow-label">random sample n=20</div>
+  </div>
+
+  <div class="panel" id="samp-panel">
+    <div class="panel-title">② One Sample + OLS Fit</div>
+    <canvas id="samp-canvas" width="200" height="120"></canvas>
+    <div class="stat-box">
+      <span>\(\widehat{\beta}_1 = \)</span> <span class="stat-val" id="samp-slope">—</span><br>
+      95% CI: <span style="font-size:0.72rem;color:#555" id="samp-ci">—</span>
+    </div>
+  </div>
+
+  <div class="arrow-col">
+    <svg width="46" height="40" viewBox="0 0 46 40">
+      <defs><marker id="a2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2a7f62"/></marker></defs>
+      <line x1="4" y1="20" x2="37" y2="20" stroke="#2a7f62" stroke-width="2" marker-end="url(#a2)"/>
+    </svg>
+    <div class="arrow-label">record CI, repeat</div>
+  </div>
+
+  <div class="panel" id="ci-panel">
+    <div class="panel-title">③ Confidence Intervals across Samples</div>
+    <canvas id="ci-canvas" width="296" height="120"></canvas>
+    <div class="stat-box">
+      <span style="color:#2a7f62;font-weight:700" id="n-cover">—</span> cover &nbsp;|&nbsp;
+      <span style="color:#c0392b;font-weight:700" id="n-miss">—</span> miss &nbsp;|&nbsp;
+      Coverage: <span style="color:#1a2744;font-weight:700" id="pct-cover">—</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="info-row">
+  <div class="badge">n = <span>20</span></div>
+  <div class="badge">True β₁ = <span>2.50</span></div>
+  <div class="badge">Samples = <span id="n-drawn">0</span></div>
+  <div class="badge green">Covering: <span id="b-cover">0</span></div>
+  <div class="badge red">Missing: <span id="b-miss">0</span></div>
+</div>
+
+<div class="ctrl-row">
+  <label>Confidence level:
+    <select id="conf-sel" onchange="onConfChange()">
+      <option value="0.90">90%</option>
+      <option value="0.95" selected>95%</option>
+      <option value="0.99">99%</option>
+    </select>
+  </label>
+</div>
+
+<div class="btn-row">
+  <button id="btn-one">▶ Draw One Sample</button>
+  <button id="btn-many">⚡ Draw 200 Samples</button>
+  <button class="secondary" id="btn-reset">↺ Reset</button>
+</div>
+
+<div class="caption" id="cap">Press <strong>Draw One Sample</strong> to draw a sample, fit OLS, and compute a confidence interval for the slope.</div>
+
+<script>
+const TRUE_B=2.5, TRUE_A=5, N_SAMP=20;
+const C={pop:'#1a2744',samp:'#e07b39',cover:'#2a7f62',miss:'#c0392b',faint:'rgba(42,127,98,0.15)'};
+
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+const POP_N=300;
+const popXs=Array.from({length:POP_N},()=>1+Math.random()*9);
+const popYs=popXs.map(x=>TRUE_A+TRUE_B*x+randn()*5);
+
+function ols(xs,ys){
+  const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
+  let num=0,den=0;
+  for(let i=0;i<n;i++){num+=(xs[i]-mx)*(ys[i]-my);den+=(xs[i]-mx)**2;}
+  const slope=num/den,inter=my-slope*mx;
+  const yhat=xs.map(x=>inter+slope*x);
+  const rss=ys.reduce((s,y,i)=>s+(y-yhat[i])**2,0);
+  const sig2=rss/(n-2);
+  const se=Math.sqrt(sig2/den);
+  return{slope,inter,se};
+}
+
+function tCrit(conf,df){
+  const a=(1-conf)/2;
+  const tTable={0.90:{18:1.734,19:1.729,20:1.725},0.95:{18:2.101,19:2.093,20:2.086},0.99:{18:2.878,19:2.861,20:2.845}};
+  const key=parseFloat(document.getElementById('conf-sel').value).toFixed(2);
+  const row=tTable[key]||tTable['0.95'];
+  return row[df]||row[19]||2.093;
+}
+
+function drawScatter(id,xs,ys,fit,color,alpha,dotR){
+  const cv=document.getElementById(id),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const xmn=0,xmx=11,ymn=0,ymx=40;
+  const px=x=>12+(x-xmn)/(xmx-xmn)*(W-18);
+  const py=y=>H-8-(y-ymn)/(ymx-ymn)*(H-14);
+  ctx.strokeStyle='#eee';ctx.lineWidth=1;
+  [10,20,30].forEach(y=>{ctx.beginPath();ctx.moveTo(12,py(y));ctx.lineTo(W-6,py(y));ctx.stroke();});
+  ctx.strokeStyle='#ccc';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(12,4);ctx.lineTo(12,H-8);ctx.lineTo(W-6,H-8);ctx.stroke();
+  if(fit){
+    ctx.strokeStyle=color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(px(0),py(fit.inter));ctx.lineTo(px(11),py(fit.inter+fit.slope*11));ctx.stroke();
+  }
+  ctx.globalAlpha=alpha;
+  xs.forEach((x,i)=>{ctx.beginPath();ctx.arc(px(x),py(ys[i]),dotR,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();});
+  ctx.globalAlpha=1;
+}
+
+const MAX_SHOW=40;
+let cis=[], animId=null;
+
+function drawCIs(){
+  const cv=document.getElementById('ci-canvas'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  if(cis.length===0)return;
+  const allVals=cis.flatMap(c=>[c.lo,c.hi]);
+  const lo=Math.min(...allVals,TRUE_B-0.5),hi=Math.max(...allVals,TRUE_B+0.5);
+  const pad=(hi-lo)*0.08;
+  const vlo=lo-pad,vhi=hi+pad;
+  const px=v=>10+(v-vlo)/(vhi-vlo)*(W-20);
+  const shown=cis.slice(-MAX_SHOW);
+  const rowH=Math.min(10,Math.floor((H-18)/shown.length));
+  shown.forEach((ci,i)=>{
+    const y=8+i*rowH+rowH/2;
+    const col=ci.covers?C.cover:C.miss;
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(px(ci.lo),y);ctx.lineTo(px(ci.hi),y);ctx.stroke();
+    ctx.fillStyle=col;
+    [ci.lo,ci.hi].forEach(v=>{ctx.beginPath();ctx.arc(px(v),y,2.5,0,2*Math.PI);ctx.fill();});
+    ctx.fillStyle=col;ctx.globalAlpha=0.5;
+    ctx.beginPath();ctx.arc(px(ci.est),y,2,0,2*Math.PI);ctx.fill();
+    ctx.globalAlpha=1;
+  });
+  ctx.strokeStyle=C.pop;ctx.lineWidth=2;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(px(TRUE_B),4);ctx.lineTo(px(TRUE_B),H-4);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#888';ctx.font='8px sans-serif';ctx.textAlign='center';
+  [vlo,(vlo+vhi)/2,vhi].forEach(v=>ctx.fillText(v.toFixed(1),px(v),H-2));
+}
+
+function updateBadges(){
+  const nc=cis.filter(c=>c.covers).length,nm=cis.length-nc;
+  const pct=cis.length>0?(100*nc/cis.length).toFixed(1)+'%':'—';
+  document.getElementById('n-cover').textContent=nc+' cover';
+  document.getElementById('n-miss').textContent=nm+' miss';
+  document.getElementById('pct-cover').textContent=pct;
+  document.getElementById('n-drawn').textContent=cis.length;
+  document.getElementById('b-cover').textContent=nc;
+  document.getElementById('b-miss').textContent=nm;
+}
+
+function drawOne(){
+  const idx=Array.from({length:N_SAMP},()=>Math.floor(Math.random()*POP_N));
+  const xs=idx.map(i=>popXs[i]),ys=idx.map(i=>popYs[i]);
+  const fit=ols(xs,ys);
+  const conf=parseFloat(document.getElementById('conf-sel').value);
+  const t=tCrit(conf,N_SAMP-2);
+  const lo=fit.slope-t*fit.se,hi=fit.slope+t*fit.se;
+  const covers=lo<=TRUE_B&&TRUE_B<=hi;
+  cis.push({lo,hi,est:fit.slope,covers});
+  drawScatter('samp-canvas',xs,ys,fit,C.samp,0.7,4);
+  document.getElementById('samp-slope').textContent=fit.slope.toFixed(3);
+  const confPct=Math.round(conf*100);
+  document.getElementById('samp-ci').textContent=`[${lo.toFixed(2)}, ${hi.toFixed(2)}]`;
+  drawCIs();
+  updateBadges();
+  return{slope:fit.slope,lo,hi,covers,confPct};
+}
+
+function setCaption(state, extra) {
+  const el = document.getElementById('cap');
+  const caps = {
+    init: 'Press <strong>Draw One Sample</strong> to draw a sample, fit OLS, and compute a confidence interval for the slope.',
+    one: `Sample slope \\(\\widehat{\\beta}_1 = \\) <strong>${extra.slope}</strong>. The ${extra.conf}% CI is [${extra.lo}, ${extra.hi}] — it <strong style="color:${extra.covers ? C.cover : C.miss}">${extra.covers ? 'covers' : 'misses'} the true slope \\(\\beta_1 = 2.50\\)</strong>.`,
+    many: `After ${extra.n} samples, <strong>${extra.nc} CIs cover</strong> and <strong>${extra.nm} miss</strong> the true slope (dashed line). Coverage = ${extra.pct}% — close to the nominal ${extra.conf}% level.`,
+  };
+  el.innerHTML = caps[state] || '';
+  MathJax.typesetPromise([el]);
+}
+
+function init(){
+  cis=[];
+  drawScatter('pop-canvas',popXs,popYs,{slope:TRUE_B,inter:TRUE_A},C.pop,0.18,2);
+  const cv=document.getElementById('pop-canvas'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  const px=x=>12+(x-0)/(11-0)*(W-18),py=y=>H-8-(y-0)/(40-0)*(H-14);
+  ctx.strokeStyle='#1a2744';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(px(0),py(TRUE_A));ctx.lineTo(px(11),py(TRUE_A+TRUE_B*11));ctx.stroke();
+  const cv2=document.getElementById('samp-canvas'),ctx2=cv2.getContext('2d');
+  ctx2.clearRect(0,0,cv2.width,cv2.height);
+  document.getElementById('samp-slope').textContent='—';
+  document.getElementById('samp-ci').textContent='—';
+  const cv3=document.getElementById('ci-canvas'),ctx3=cv3.getContext('2d');
+  ctx3.clearRect(0,0,cv3.width,cv3.height);
+  document.getElementById('n-cover').textContent='—';
+  document.getElementById('n-miss').textContent='—';
+  document.getElementById('pct-cover').textContent='—';
+  document.getElementById('n-drawn').textContent='0';
+  document.getElementById('b-cover').textContent='0';
+  document.getElementById('b-miss').textContent='0';
+  setCaption('init');
+}
+
+function onConfChange(){ if(cis.length>0){cis=[];init();} }
+
+document.getElementById('btn-one').addEventListener('click',()=>{
+  if(animId){clearTimeout(animId);animId=null;}
+  const r=drawOne();
+  const conf=Math.round(parseFloat(document.getElementById('conf-sel').value)*100);
+  setCaption('one',{slope:r.slope.toFixed(3),lo:r.lo.toFixed(2),hi:r.hi.toFixed(2),covers:r.covers,conf});
+});
+
+document.getElementById('btn-many').addEventListener('click',()=>{
+  if(animId)return;
+  const target=200;let done=0;
+  function step(){
+    const batch=done<30?1:done<80?3:8;
+    for(let i=0;i<batch;i++){drawOne();done++;}
+    if(done<target)animId=setTimeout(step,done<30?100:done<80?50:20);
+    else{
+      animId=null;
+      const nc=cis.filter(c=>c.covers).length,nm=cis.length-nc;
+      const conf=Math.round(parseFloat(document.getElementById('conf-sel').value)*100);
+      setCaption('many',{n:cis.length,nc,nm,pct:(100*nc/cis.length).toFixed(1),conf});
+    }
+  }
+  step();
+});
+
+document.getElementById('btn-reset').addEventListener('click',()=>{
+  if(animId){clearTimeout(animId);animId=null;}
+  init();
+});
+
+init();
+</script>
+</body>
+</html>
