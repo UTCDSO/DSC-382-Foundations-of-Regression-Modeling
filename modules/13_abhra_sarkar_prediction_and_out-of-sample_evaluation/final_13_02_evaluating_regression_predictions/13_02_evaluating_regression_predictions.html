@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="13_02_evaluating_regression_predictions_files/libs/clipboard/clipboard.min.js"></script>
+<script src="13_02_evaluating_regression_predictions_files/libs/quarto-html/tabby.min.js"></script>
+<script src="13_02_evaluating_regression_predictions_files/libs/quarto-html/popper.min.js"></script>
+<script src="13_02_evaluating_regression_predictions_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="13_02_evaluating_regression_predictions_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="13_02_evaluating_regression_predictions_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="13_02_evaluating_regression_predictions_files/libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.38">
+
+  <meta name="author" content="Foundations of Regression and Predictive Modeling James Scott | Abhra Sarkar | UT-Austin">
+  <title>Evaluating Regression Predictions</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="13_02_evaluating_regression_predictions_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="13_02_evaluating_regression_predictions_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #24292e;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #24292e; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #d73a49; } /* Attribute */
+    code span.bn { color: #005cc5; } /* BaseN */
+    code span.bu { color: #d73a49; } /* BuiltIn */
+    code span.cf { color: #d73a49; } /* ControlFlow */
+    code span.ch { color: #032f62; } /* Char */
+    code span.cn { color: #005cc5; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #d73a49; } /* DataType */
+    code span.dv { color: #005cc5; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #d73a49; font-weight: bold; } /* Extension */
+    code span.fl { color: #005cc5; } /* Float */
+    code span.fu { color: #6f42c1; } /* Function */
+    code span.im { color: #032f62; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #d73a49; } /* Keyword */
+    code span.op { color: #24292e; } /* Operator */
+    code span.ot { color: #6f42c1; } /* Other */
+    code span.pp { color: #d73a49; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #005cc5; } /* SpecialChar */
+    code span.ss { color: #032f62; } /* SpecialString */
+    code span.st { color: #032f62; } /* String */
+    code span.va { color: #e36209; } /* Variable */
+    code span.vs { color: #032f62; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="13_02_evaluating_regression_predictions_files/libs/revealjs/dist/theme/quarto-4c62bde23b9023ce13009a62e029589d.css">
+  <link rel="stylesheet" href="custom.css">
+  <link href="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Evaluating Regression Predictions</h1>
+  <p class="subtitle">Prediction and Out-of-Sample Evaluation, Part II</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Foundations of Regression and Predictive Modeling<br>James Scott | Abhra Sarkar | UT-Austin 
+</div>
+</div>
+</div>
+
+</section>
+<section id="from-a-clean-holdout-to-a-meaningful-score" class="slide level2">
+<h2>From a Clean Holdout to a Meaningful Score</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li><span class="hl1">Recap:</span>
+<ul>
+<li>Part I: define the target, split so the test set resembles deployment, keep the test set locked, and keep leakage out of the pipeline.</li>
+<li>That produces <em>test predictions</em>. It does not yet say whether they are <strong>good</strong>.</li>
+</ul></li>
+<li><span class="hl1">Limitation:</span>
+<ul>
+<li>“RMSE = 5.1” means nothing alone. Is that better than doing nothing clever? Is it driven by a few big misses? Does it hold for <em>everyone</em>?</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><span class="hl1">Learning objectives:</span>
+<ul>
+<li>Judge a model against simple baselines.</li>
+<li>Compute and interpret test-set RMSE and MAE, and know when they disagree.</li>
+<li>Compute test-set <span class="math inline">\(R^2\)</span> and see how it differs from training <span class="math inline">\(R^2\)</span>.</li>
+<li>Check calibration and interval coverage, and quantify the uncertainty in a test score.</li>
+<li>Break errors down by subgroup, separating real gaps from scale effects and small-sample noise.</li>
+</ul></li>
+</ul>
+</div></div>
+<div style="font-size: 0.88em;">
+<p><span class="hl1">Goal of this deck:</span> turn a clean test set into a trustworthy statement about how good a model’s predictions are. Part I made the test predictions <em>honest</em>; here we ask what they are <em>worth</em>: compared with a simple baseline, in the right metric and units, with their uncertainty, and for each kind of case the model will meet. <span class="hl1">Connections to Part I:</span> we keep its discipline (the test set only scores, and baselines and models go through the same pipeline), reuse its ideas (matching the test set to deployment becomes subgroup checks, and “one split is one draw” becomes bootstrapping the test score), and extend its test-set <span class="math inline">\(R^2\)</span> idea with an explicit baseline.</p>
+</div>
+</section>
+<section id="real-data-illustration-slid-predicting-hourly-wages" class="slide level2">
+<h2>Real Data Illustration: <code>SLID</code>: Predicting Hourly Wages</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a><span class="fu">library</span>(carData)       <span class="co"># contains the SLID data</span></span>
+<span id="cb1-2"><a href=""></a></span>
+<span id="cb1-3"><a href=""></a><span class="co"># keep complete cases on the variables we use</span></span>
+<span id="cb1-4"><a href=""></a>slid <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(SLID[, <span class="fu">c</span>(<span class="st">"wages"</span>, <span class="st">"education"</span>,</span>
+<span id="cb1-5"><a href=""></a>                         <span class="st">"age"</span>, <span class="st">"sex"</span>, <span class="st">"language"</span>)])</span>
+<span id="cb1-6"><a href=""></a></span>
+<span id="cb1-7"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">382</span>)</span>
+<span id="cb1-8"><a href=""></a></span>
+<span id="cb1-9"><a href=""></a><span class="co"># random 70/30 split: rows are separate workers</span></span>
+<span id="cb1-10"><a href=""></a>test_idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(slid), <span class="fu">round</span>(<span class="fl">0.30</span> <span class="sc">*</span> <span class="fu">nrow</span>(slid)))</span>
+<span id="cb1-11"><a href=""></a>tr <span class="ot">&lt;-</span> slid[<span class="sc">-</span>test_idx, ]      <span class="co"># training workers</span></span>
+<span id="cb1-12"><a href=""></a>te <span class="ot">&lt;-</span> slid[test_idx, ]       <span class="co"># test workers</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div style="font-size: 0.85em;">
+<p><span class="hl1">The data:</span> <code>SLID</code> (package <code>carData</code>) comes from the 1994 wave of the Canadian Survey of Labour and Income Dynamics, for Ontario. One row = one working adult. After dropping rows with missing values, 3987 workers remain.</p>
+<ul>
+<li><code>wages</code>: hourly wage in dollars (our target).</li>
+<li><code>education</code> (years of schooling), <code>age</code> (years), <code>sex</code>, and <code>language</code> (English, French, Other).</li>
+</ul>
+</div>
+</div></div>
+<p><span class="hl1">The goal:</span> an HR tool should suggest a <strong>market hourly wage for a worker profile it has not seen</strong>.</p>
+<ul>
+<li><em>Prediction unit:</em> one worker.</li>
+<li><em>Known at prediction time:</em> education, age, sex, language.</li>
+<li><em>Not used:</em> anything about the job itself.</li>
+<li>The split is random because rows are separate workers.</li>
+<li>Everything that follows fits on <code>tr</code> and scores on <code>te</code>.</li>
+</ul>
+</section>
+<section id="look-at-the-target-before-choosing-metrics" class="slide level2">
+<h2>Look at the Target Before Choosing Metrics</h2>
+
+<img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Histogram of hourly wages in the training set, strongly right-skewed with most workers between about five and twenty-five dollars an hour and a long thin tail to the right. A solid vertical line marks the median and a dashed line marks the mean, which sits to the right of the median." width="864"><ul>
+<li>2791 training workers and 1196 test workers.</li>
+<li>A long right tail means a few high earners will produce a few <em>very large</em> errors. How much they dominate the score depends on the metric chosen.</li>
+</ul>
+</section>
+<section id="always-start-with-a-baseline" class="slide level2">
+<h2>Always Start With a Baseline</h2>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto; font-size: 1.15em;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p><span class="hl1">Baseline:</span> the simplest defensible prediction that needs no new model, computed from the <strong>training data only</strong>. A new model earns its keep only by beating the baseline on the test set.</p>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Common baselines:
+<ul>
+<li><strong>Constant:</strong> the training mean (best under squared error) or median (best under absolute error).</li>
+<li><strong>Group means:</strong> the training mean within a category (a “table lookup”).</li>
+<li><strong>Naive forecast:</strong> “tomorrow = today,” or “same month last year,” for time series.</li>
+<li><strong>Incumbent:</strong> the model or rule currently in use.</li>
+</ul></li>
+<li>A model with great-looking RMSE can be useless if a simple baseline model does nearly as well, or even better.</li>
+</ul>
+</section>
+<section id="rmse-and-mae-two-ways-to-score-a-miss" class="slide level2">
+<h2>RMSE and MAE: Two Ways to Score a Miss</h2>
+<p>Let <span class="math inline">\(e_j = y_j - \hat y_j\)</span> for the <span class="math inline">\(m\)</span> test cases.</p>
+<p><span class="math display">\[
+\text{RMSE} = \sqrt{\frac{1}{m}\sum_{j=1}^{m} e_j^{2}} \qquad\qquad \text{MAE} = \frac{1}{m}\sum_{j=1}^{m} |e_j|
+\]</span></p>
+<div class="columns">
+<div class="column" style="width:56%;">
+<div style="font-size: 0.92em;">
+<ul>
+<li>Both are in the <strong>units of <span class="math inline">\(y\)</span></strong> (here, dollars per hour).</li>
+<li><span class="hl1">MAE:</span> the typical absolute miss. Every dollar of error counts the same.</li>
+<li><span class="hl1">RMSE:</span> squares errors first, so a miss twice as large counts <em>four times</em> as much. Large misses dominate.</li>
+<li>Always <span class="math inline">\(\text{RMSE} \ge \text{MAE}\)</span>; the gap signals how <strong>uneven</strong> the errors are.</li>
+<li>Choose the metric to match the <strong>cost of errors</strong>: if big misses are disproportionately costly, use RMSE; if cost is roughly proportional to the miss, use MAE.</li>
+<li>Report <strong>both</strong>, plus the baseline’s, as a minimum.</li>
+</ul>
+</div>
+</div><div class="column" style="width:44%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center" alt="Line plot of the penalty for a miss against the size of the miss. The absolute-error penalty is a V shape that grows in proportion to the miss. The squared-error penalty is a parabola that is smaller than the absolute penalty for misses under one, equal at one, and grows much faster for larger misses. Points mark a miss of 2, where the absolute penalty is 2 and the squared penalty is 4." width="528"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section id="simulated-illustration-when-rmse-and-mae-disagree" class="slide level2">
+<h2>Simulated Illustration: When RMSE and MAE Disagree</h2>
+<ul>
+<li><span class="hl1">Setup:</span> two prediction methods, each scored on 2,000 test cases. We simulate their <strong>errors</strong> directly.</li>
+<li><span class="hl1">Method A:</span> steady, moderate errors (normal, SD 3).</li>
+<li><span class="hl1">Method B:</span> usually sharper (SD 1.5 for 90% of cases), but 10% of the time it misses badly (SD 12).</li>
+<li><span class="hl1">Measurement:</span> MAE and RMSE for each method. Which method is “better”?</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">382</span>)</span>
+<span id="cb2-2"><a href=""></a>m <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb2-3"><a href=""></a>e_A <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="dv">3</span>)                                                <span class="co"># steady errors</span></span>
+<span id="cb2-4"><a href=""></a>e_B <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">runif</span>(m) <span class="sc">&lt;</span> <span class="fl">0.90</span>, <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">1.5</span>), <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="dv">12</span>))    <span class="co"># mostly tiny, sometimes huge</span></span>
+<span id="cb2-5"><a href=""></a></span>
+<span id="cb2-6"><a href=""></a>disagree <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Method =</span> <span class="fu">c</span>(<span class="st">"A: steady"</span>, <span class="st">"B: usually sharp, occasionally way off"</span>),</span>
+<span id="cb2-7"><a href=""></a>                       <span class="at">MAE  =</span> <span class="fu">c</span>(<span class="fu">mean</span>(<span class="fu">abs</span>(e_A)), <span class="fu">mean</span>(<span class="fu">abs</span>(e_B))),</span>
+<span id="cb2-8"><a href=""></a>                       <span class="at">RMSE =</span> <span class="fu">c</span>(<span class="fu">sqrt</span>(<span class="fu">mean</span>(e_A<span class="sc">^</span><span class="dv">2</span>)), <span class="fu">sqrt</span>(<span class="fu">mean</span>(e_B<span class="sc">^</span><span class="dv">2</span>))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="b-wins-on-mae-a-wins-on-rmse" class="slide level2">
+<h2>B Wins on MAE; A Wins on RMSE</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A: steady</td>
+<td style="text-align: right;">2.41</td>
+<td style="text-align: right;">3.01</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B: usually sharp, occasionally way off</td>
+<td style="text-align: right;">2.05</td>
+<td style="text-align: right;">4.26</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li>Why: B’s typical miss is smaller, so its MAE is lower. But its rare huge misses are squared, which inflates its RMSE above A’s.</li>
+<li>Neither metric is wrong; they answer different questions. If a rare large miss is catastrophic (a drug dose, a staffing shortfall), RMSE reflects that; if what matters is how far off the predictions are on average, so that every extra dollar of error costs the same, MAE is the better summary.</li>
+<li>The <strong>error distribution</strong>: a histogram of <span class="math inline">\(e_j\)</span>, not just one summary, usually settles which metric matters.</li>
+</ul>
+</section>
+<section id="what-the-two-error-distributions-look-like" class="slide level2">
+<h2>What the Two Error Distributions Look Like</h2>
+
+<img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Two histograms of prediction errors on the same horizontal scale. Method A's errors form a moderately wide bell shape centered at zero. Method B's errors form a very narrow tall peak at zero with long thin tails stretching far to both sides. Vertical dashed lines mark zero." width="1056"><ul>
+<li>B’s errors pile up near zero (low MAE), but its <strong>long thin tails</strong> hold the rare huge misses.</li>
+<li>Squaring makes those few errors dominate, so B’s RMSE is <em>higher</em> than A’s.</li>
+<li>The same data, two honest summaries. The histogram shows <em>why</em> the metrics disagree.</li>
+</ul>
+</section>
+<section id="test-set-r2-skill-relative-to-the-baseline" class="slide level2">
+<h2>Test-Set <span class="math inline">\(R^2\)</span>: Skill Relative to the Baseline</h2>
+<p><span class="math display">\[
+R^2_{\text{test}} \;=\; 1 - \frac{\sum_{j \in \text{test}} (y_j - \hat y_j)^2}{\sum_{j \in \text{test}} (y_j - \bar y_{\text{train}})^2} \;=\; 1 - \frac{\text{MSE}_{\text{model}}}{\text{MSE}_{\text{baseline}}}
+\]</span></p>
+<ul>
+<li>The baseline is “predict the <strong>training</strong> mean for every test case”: the best we can do without a model. We use the training mean, not the test mean, because the test outcomes are assumed unknown when we predict.</li>
+<li><span class="math inline">\(R^2_{\text{test}} = 1\)</span>: perfect. <span class="math inline">\(0\)</span>: no better than the baseline. <strong>Negative:</strong> worse than the baseline – entirely possible, and a clear warning.</li>
+<li>Interpretation: <span class="math inline">\(R^2_{\text{test}} = 0.3\)</span> means the model’s squared error is 30% smaller than the baseline’s.</li>
+<li>It is a <em>rescaled MSE</em>, so ranking models by test <span class="math inline">\(R^2\)</span> and by test RMSE agree (on the same test set).</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>Training <span class="math inline">\(R^2\)</span> (earlier modules)</th>
+<th>Test-set <span class="math inline">\(R^2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cases scored</td>
+<td>Those used to fit</td>
+<td>New cases only</td>
+</tr>
+<tr class="even">
+<td>Can go negative?</td>
+<td>No (with an intercept)</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr class="odd">
+<td>Rises with every added predictor?</td>
+<td>Always</td>
+<td>Not necessarily</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="scoring-functions-we-will-use" class="slide level2">
+<h2>Scoring Functions We Will Use</h2>
+<ul>
+<li>Three small helper functions, used on all the slides that follow. Each takes the observed outcomes <code>y</code> and the predictions <code>yhat</code>:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href=""></a><span class="co"># root mean squared error, in the units of y</span></span>
+<span id="cb3-2"><a href=""></a>rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(y, yhat) <span class="fu">sqrt</span>(<span class="fu">mean</span>((y <span class="sc">-</span> yhat)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb3-3"><a href=""></a></span>
+<span id="cb3-4"><a href=""></a><span class="co"># mean absolute error, in the units of y</span></span>
+<span id="cb3-5"><a href=""></a>mae  <span class="ot">&lt;-</span> <span class="cf">function</span>(y, yhat) <span class="fu">mean</span>(<span class="fu">abs</span>(y <span class="sc">-</span> yhat))</span>
+<span id="cb3-6"><a href=""></a></span>
+<span id="cb3-7"><a href=""></a><span class="co"># test-set R^2: the benchmark is the TRAINING mean (y_train), applied to the test cases</span></span>
+<span id="cb3-8"><a href=""></a>r2_test <span class="ot">&lt;-</span> <span class="cf">function</span>(y, yhat, y_train) {</span>
+<span id="cb3-9"><a href=""></a>  <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>((y <span class="sc">-</span> yhat)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>((y <span class="sc">-</span> <span class="fu">mean</span>(y_train))<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-10"><a href=""></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li><code>rmse()</code> and <code>mae()</code> implement the formulas from earlier; <code>r2_test()</code> is <span class="math inline">\(1 - \text{MSE}_{\text{model}} / \text{MSE}_{\text{baseline}}\)</span> with the training mean as the baseline.</li>
+</ul>
+</section>
+<section id="fitting-several-models" class="slide level2">
+<h2>Fitting Several Models</h2>
+<ul>
+<li><span class="hl1">Plan:</span> compare two baselines with three models of increasing richness, all fit on <code>tr</code> only: education alone, then a curved age effect, then log wages with sex and language.</li>
+</ul>
+<div style="font-size: 0.85em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href=""></a>m1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(wages <span class="sc">~</span> education, <span class="at">data =</span> tr)</span>
+<span id="cb4-2"><a href=""></a>m2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(wages <span class="sc">~</span> education <span class="sc">+</span> <span class="fu">poly</span>(age, <span class="dv">2</span>), <span class="at">data =</span> tr)</span>
+<span id="cb4-3"><a href=""></a>m3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(wages) <span class="sc">~</span> education <span class="sc">+</span> <span class="fu">poly</span>(age, <span class="dv">2</span>) <span class="sc">+</span> sex <span class="sc">+</span> language, <span class="at">data =</span> tr)</span>
+<span id="cb4-4"><a href=""></a>smear <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">exp</span>(<span class="fu">residuals</span>(m3)))      <span class="co"># back-transform ("smearing") correction for the log model</span></span>
+<span id="cb4-5"><a href=""></a></span>
+<span id="cb4-6"><a href=""></a>pred_tr <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">"Baseline: training mean"</span>     <span class="ot">=</span> <span class="fu">rep</span>(<span class="fu">mean</span>(tr<span class="sc">$</span>wages),   <span class="fu">nrow</span>(tr)),</span>
+<span id="cb4-7"><a href=""></a>                <span class="st">"Baseline: training median"</span>   <span class="ot">=</span> <span class="fu">rep</span>(<span class="fu">median</span>(tr<span class="sc">$</span>wages), <span class="fu">nrow</span>(tr)),</span>
+<span id="cb4-8"><a href=""></a>                <span class="st">"Education only"</span>              <span class="ot">=</span> <span class="fu">fitted</span>(m1),</span>
+<span id="cb4-9"><a href=""></a>                <span class="st">"Education + age"</span>             <span class="ot">=</span> <span class="fu">fitted</span>(m2),</span>
+<span id="cb4-10"><a href=""></a>                <span class="st">"Log model: + sex + language"</span> <span class="ot">=</span> <span class="fu">exp</span>(<span class="fu">fitted</span>(m3)) <span class="sc">*</span> smear)</span>
+<span id="cb4-11"><a href=""></a>pred_te <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">"Baseline: training mean"</span>     <span class="ot">=</span> <span class="fu">rep</span>(<span class="fu">mean</span>(tr<span class="sc">$</span>wages),   <span class="fu">nrow</span>(te)),</span>
+<span id="cb4-12"><a href=""></a>                <span class="st">"Baseline: training median"</span>   <span class="ot">=</span> <span class="fu">rep</span>(<span class="fu">median</span>(tr<span class="sc">$</span>wages), <span class="fu">nrow</span>(te)),</span>
+<span id="cb4-13"><a href=""></a>                <span class="st">"Education only"</span>              <span class="ot">=</span> <span class="fu">predict</span>(m1, te),</span>
+<span id="cb4-14"><a href=""></a>                <span class="st">"Education + age"</span>             <span class="ot">=</span> <span class="fu">predict</span>(m2, te),</span>
+<span id="cb4-15"><a href=""></a>                <span class="st">"Log model: + sex + language"</span> <span class="ot">=</span> <span class="fu">exp</span>(<span class="fu">predict</span>(m3, te)) <span class="sc">*</span> smear)</span>
+<span id="cb4-16"><a href=""></a></span>
+<span id="cb4-17"><a href=""></a><span class="co"># shortcuts for two sets of test predictions used in later slides</span></span>
+<span id="cb4-18"><a href=""></a>p2 <span class="ot">&lt;-</span> pred_te[[<span class="st">"Education + age"</span>]]               <span class="co"># linear model, education + age</span></span>
+<span id="cb4-19"><a href=""></a>p3 <span class="ot">&lt;-</span> pred_te[[<span class="st">"Log model: + sex + language"</span>]]   <span class="co"># log model, back-transformed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<ul>
+<li><code>pred_tr</code> and <code>pred_te</code> hold every method’s predictions for the training and test workers, all on the <strong>dollar</strong> scale. The log model is back-transformed and multiplied by a smearing factor, which corrects the systematic under-prediction that exponentiating a log-scale mean produces.</li>
+</ul>
+</section>
+<section id="scoring-them-fairly" class="slide level2">
+<h2>Scoring Them Fairly</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href=""></a><span class="co"># loop over every method by name (2 baselines + 3 models);</span></span>
+<span id="cb5-2"><a href=""></a><span class="co"># each returns one row of scores, and t() puts methods in rows</span></span>
+<span id="cb5-3"><a href=""></a>score <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">names</span>(pred_te), <span class="cf">function</span>(k) <span class="fu">c</span>(</span>
+<span id="cb5-4"><a href=""></a>  <span class="co"># training RMSE and MAE: errors on the cases used to fit (optimistic)</span></span>
+<span id="cb5-5"><a href=""></a>  <span class="at">RMSE_train =</span> <span class="fu">rmse</span>(tr<span class="sc">$</span>wages, pred_tr[[k]]),</span>
+<span id="cb5-6"><a href=""></a>  <span class="at">MAE_train  =</span> <span class="fu">mae</span>(tr<span class="sc">$</span>wages,  pred_tr[[k]]),</span>
+<span id="cb5-7"><a href=""></a>  <span class="co"># test RMSE: typical miss on held-out workers, in $/hr (large misses weigh more)</span></span>
+<span id="cb5-8"><a href=""></a>  <span class="at">RMSE_test  =</span> <span class="fu">rmse</span>(te<span class="sc">$</span>wages, pred_te[[k]]),</span>
+<span id="cb5-9"><a href=""></a>  <span class="co"># test MAE: average absolute miss on held-out workers, in $/hr</span></span>
+<span id="cb5-10"><a href=""></a>  <span class="at">MAE_test   =</span> <span class="fu">mae</span>(te<span class="sc">$</span>wages,  pred_te[[k]]),</span>
+<span id="cb5-11"><a href=""></a>  <span class="co"># test R^2: skill vs. predicting the TRAINING mean for every test worker</span></span>
+<span id="cb5-12"><a href=""></a>  <span class="at">R2_test    =</span> <span class="fu">r2_test</span>(te<span class="sc">$</span>wages, pred_te[[k]], tr<span class="sc">$</span>wages))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>One function applied to every model: training RMSE and MAE (to see optimism), then test RMSE, test MAE, and test-set <span class="math inline">\(R^2\)</span>, always relative to the <strong>training</strong> mean.</li>
+<li>The baselines go through the <em>same</em> scoring pipeline, so the comparison cannot be tilted in the model’s favor.</li>
+</ul>
+</section>
+<section id="the-scorecard" class="slide level2">
+<h2>The Scorecard</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top" style="width:100%;">
+<caption>SLID: models scored on the 30 percent test set (errors in dollars per hour)</caption>
+<colgroup>
+<col style="width: 36%">
+<col style="width: 14%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 11%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">RMSE_train</th>
+<th style="text-align: right;">MAE_train</th>
+<th style="text-align: right;">RMSE_test</th>
+<th style="text-align: right;">MAE_test</th>
+<th style="text-align: right;">R2_test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Baseline: training mean</td>
+<td style="text-align: right;">7.796</td>
+<td style="text-align: right;">6.158</td>
+<td style="text-align: right;">8.034</td>
+<td style="text-align: right;">6.287</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Baseline: training median</td>
+<td style="text-align: right;">7.909</td>
+<td style="text-align: right;">6.058</td>
+<td style="text-align: right;">8.186</td>
+<td style="text-align: right;">6.222</td>
+<td style="text-align: right;">-0.038</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Education only</td>
+<td style="text-align: right;">7.410</td>
+<td style="text-align: right;">5.810</td>
+<td style="text-align: right;">7.676</td>
+<td style="text-align: right;">5.971</td>
+<td style="text-align: right;">0.087</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Education + age</td>
+<td style="text-align: right;">6.556</td>
+<td style="text-align: right;">4.937</td>
+<td style="text-align: right;">6.834</td>
+<td style="text-align: right;">5.070</td>
+<td style="text-align: right;">0.276</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Log model: + sex + language</td>
+<td style="text-align: right;">6.273</td>
+<td style="text-align: right;">4.665</td>
+<td style="text-align: right;">6.469</td>
+<td style="text-align: right;">4.672</td>
+<td style="text-align: right;">0.352</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="font-size: 0.9em;">
+<ul>
+<li><strong>Lower RMSE and MAE are better; higher <span class="math inline">\(R^2_{\text{test}}\)</span> is better</strong>. Read the table <strong>relative to the baselines</strong>. The mean and median baselines have test <span class="math inline">\(R^2\)</span> near zero by construction, and they differ because the mean minimizes squared error while the median minimizes absolute error: the mean baseline has the lower RMSE, the median baseline the lower MAE.</li>
+<li>Training and test errors (RMSE and MAE) are close because these are low-flexibility models fit to thousands of rows. Part I’s gap grows with flexibility and shrinks with sample size.</li>
+<li>Even the best model leaves a <strong>large share of wage variation unexplained</strong>, because wages depend on much more than education, age, sex, and language (occupation, industry, experience, employer, and so on). A modest <span class="math inline">\(R^2_{\text{test}}\)</span> therefore reflects how hard the problem is, not necessarily an inherent flaw in the model.</li>
+</ul>
+</div>
+</section>
+<section id="the-scorecard-as-a-picture" class="slide level2">
+<h2>The Scorecard as a Picture</h2>
+
+<img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-12-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Two dot plots with one row per method: two baselines and three models. The left plot shows training RMSE as open circles and test RMSE as filled circles for each method, with a vertical dashed line at the test RMSE of the training-mean baseline. The right plot shows each method's test R-squared with a vertical dashed line at zero." width="1056"><ul>
+<li><strong>Left:</strong> a model earns its keep by landing <strong>left</strong> of the dashed line, the test RMSE of the “predict the training mean” baseline. Open and filled circles close together mean little optimism.</li>
+<li><strong>Right:</strong> the same comparison, rescaled. Test <span class="math inline">\(R^2 = 1 - \text{MSE}_{\text{model}} / \text{MSE}_{\text{baseline}}\)</span>, so <span class="math inline">\(R^2 = 0\)</span> means “no better than predicting the training mean” (the dashed line), and larger values mean a bigger share of the baseline’s squared error removed. The baselines themselves sit near zero.</li>
+</ul>
+</section>
+
+
+<section id="predicted-vs.-observed-and-residuals-vs.-predicted" class="slide level2">
+<h2>Predicted vs.&nbsp;Observed, and Residuals vs.&nbsp;Predicted</h2>
+<ul>
+<li>From here on we focus on the <strong>log model</strong>, our richest model. <!--`p3` denotes its test predictions in dollars per hour (defined on the "Fitting Several Models" slide).--></li>
+</ul>
+
+<img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Two scatter plots for the held-out workers using the log model. The left plot shows observed against predicted hourly wage with a diagonal reference line; points scatter widely around the line and the spread grows at higher predicted wages. The right plot shows test residuals against predicted wage with a horizontal line at zero, with a funnel shape where residuals fan out at higher predictions." width="1056"><ul>
+<li><strong>Left:</strong> each point is a test worker; points on the red diagonal are predicted perfectly. <strong>Right:</strong> residual <span class="math inline">\(=\)</span> observed <span class="math inline">\(-\)</span> predicted, which should scatter around zero with constant spread.</li>
+<li>These are the <strong>residual diagnostics of a previous module, applied to the test set.</strong> In the right panel the residuals fan out like a funnel: for workers predicted to earn little, misses are small; for workers predicted to earn a lot, misses are much larger. So one overall RMSE overstates the error for low-wage workers and understates it for high-wage workers.</li>
+</ul>
+</section>
+<section id="calibration-do-predictions-average-out-correctly" class="slide level2">
+<h2>Calibration: Do Predictions Average Out Correctly?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>Take the log model’s test predictions (<code>p3</code>, in dollars per hour, one per test worker). Sort workers by predicted wage, cut into 10 equal-sized bins, and compare the <strong>average prediction</strong> with the <strong>average outcome</strong> in each bin.</li>
+</ul>
+<div style="font-size: 0.95em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href=""></a><span class="co"># p3 = the log model's predicted wages ($/hr) for the test workers</span></span>
+<span id="cb7-2"><a href=""></a><span class="co"># (defined on the "Fitting Several Models" slide)</span></span>
+<span id="cb7-3"><a href=""></a><span class="co"># cut points at the 0%, 10%, ..., 100% quantiles of the</span></span>
+<span id="cb7-4"><a href=""></a><span class="co"># predictions, so each bin holds ~10% of the test workers</span></span>
+<span id="cb7-5"><a href=""></a>bins <span class="ot">&lt;-</span> <span class="fu">cut</span>(p3, <span class="fu">quantile</span>(p3, <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span> <span class="sc">/</span> <span class="dv">10</span>),</span>
+<span id="cb7-6"><a href=""></a>            <span class="at">include.lowest =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-7"><a href=""></a></span>
+<span id="cb7-8"><a href=""></a><span class="co"># within each bin, average the predictions and the</span></span>
+<span id="cb7-9"><a href=""></a><span class="co"># observed wages; calibrated = the two averages match</span></span>
+<span id="cb7-10"><a href=""></a>cal  <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(<span class="fu">cbind</span>(pred, obs) <span class="sc">~</span> bins,</span>
+<span id="cb7-11"><a href=""></a>                  <span class="at">data =</span> <span class="fu">data.frame</span>(bins,</span>
+<span id="cb7-12"><a href=""></a>                                    <span class="at">pred =</span> p3,         <span class="co"># predicted wage</span></span>
+<span id="cb7-13"><a href=""></a>                                    <span class="at">obs  =</span> te<span class="sc">$</span>wages),  <span class="co"># observed wage</span></span>
+<span id="cb7-14"><a href=""></a>                  <span class="at">FUN =</span> mean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<ul>
+<li>A model can have a decent <span class="math inline">\(R^2\)</span> and still be systematically high or low in some range. Calibration catches that.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center" alt="Calibration plot for the log model on the test set: average observed wage against average predicted wage for ten bins, with a diagonal reference line. Points track the diagonal closely, with small departures." width="480"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Points on the diagonal give <em>calibrated</em> predictions: when the model says $X, the outcome averages $X.</li>
+</ul>
+</div></div>
+</section>
+<section id="how-much-should-we-trust-a-test-score" class="slide level2">
+<h2>How Much Should We Trust a Test Score?</h2>
+<ul>
+<li>A test RMSE is itself an <em>estimate</em> from only <span class="math inline">\(m\)</span> test cases. Resampling the test cases (the <strong>bootstrap</strong>) shows how much it would move with a different set of cases.</li>
+<li><strong>Comparing two models?</strong> Use the <em>paired</em> difference in squared errors on the same cases, not two separate intervals.</li>
+<li><span class="hl1">Procedure:</span> draw <span class="math inline">\(m\)</span> test workers <em>with replacement</em>, recompute both models’ RMSE and the MSE difference on that same resample, repeat 2,000 times, and take the 2.5%, 50%, and 97.5% quantiles.</li>
+</ul>
+<div style="font-size: 0.9em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">382</span>)</span>
+<span id="cb8-2"><a href=""></a><span class="co"># repeat 2,000 times: each column of `boot` is one bootstrap replicate</span></span>
+<span id="cb8-3"><a href=""></a>boot <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, {</span>
+<span id="cb8-4"><a href=""></a>  <span class="co"># resample test workers WITH replacement (same size as te);</span></span>
+<span id="cb8-5"><a href=""></a>  <span class="co"># i holds the row numbers of the resampled workers</span></span>
+<span id="cb8-6"><a href=""></a>  i <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(te), <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-7"><a href=""></a>  <span class="fu">c</span>(<span class="co"># test RMSE of the log model (m3) and the linear model (m2) on this resample</span></span>
+<span id="cb8-8"><a href=""></a>    <span class="at">rmse_m3 =</span> <span class="fu">rmse</span>(te<span class="sc">$</span>wages[i], p3[i]),</span>
+<span id="cb8-9"><a href=""></a>    <span class="at">rmse_m2 =</span> <span class="fu">rmse</span>(te<span class="sc">$</span>wages[i], p2[i]),</span>
+<span id="cb8-10"><a href=""></a>    <span class="co"># paired difference in MSE on the SAME resampled workers</span></span>
+<span id="cb8-11"><a href=""></a>    <span class="co"># (&gt; 0 means the log model has the smaller squared error)</span></span>
+<span id="cb8-12"><a href=""></a>    <span class="at">mse_gain =</span> <span class="fu">mean</span>((te<span class="sc">$</span>wages[i] <span class="sc">-</span> p2[i])<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> <span class="fu">mean</span>((te<span class="sc">$</span>wages[i] <span class="sc">-</span> p3[i])<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb8-13"><a href=""></a>})</span>
+<span id="cb8-14"><a href=""></a><span class="co"># for each quantity (row), take the 2.5%, 50%, and 97.5% quantiles across replicates</span></span>
+<span id="cb8-15"><a href=""></a>ci <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">apply</span>(boot, <span class="dv">1</span>, quantile, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.5</span>, <span class="fl">0.975</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="reading-the-interval" class="slide level2">
+<h2>Reading the Interval</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Bootstrap over test cases (2,000 resamples): 2.5%, 50%, and 97.5% quantiles. RMSE rows in dollars per hour; MSE gain in squared dollars per hour. The 2.5%-97.5% range is the 95% interval.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">2.5%</th>
+<th style="text-align: right;">50%</th>
+<th style="text-align: right;">97.5%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">RMSE, log model</td>
+<td style="text-align: right;">6.049</td>
+<td style="text-align: right;">6.459</td>
+<td style="text-align: right;">6.906</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMSE, linear model</td>
+<td style="text-align: right;">6.412</td>
+<td style="text-align: right;">6.828</td>
+<td style="text-align: right;">7.261</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Paired MSE gain: linear minus log</td>
+<td style="text-align: right;">3.303</td>
+<td style="text-align: right;">4.869</td>
+<td style="text-align: right;">6.464</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="font-size: 0.85em;">
+<ul>
+<li><span class="hl1">Rows 1–2:</span> how much each model’s test RMSE could move if we had drawn different test workers. These intervals can <strong>overlap heavily</strong> even when one model is reliably better, because both models are scored on the same noisy test cases and most of the noise is shared.</li>
+<li><span class="hl1">Row 3:</span> the <strong>paired</strong> gain, computed on the <em>same</em> resampled workers, removes the shared noise. A positive value means the log model has the smaller squared error. Its interval is 3.3 to 6.46, which excludes zero, so the improvement is more than test-set luck.</li>
+<li><span class="hl1">Practical size:</span> a <em>tiny</em> but “significant” gain may not matter. Report the size of the improvement in original units, e.g., the difference in RMSE in dollars per hour.</li>
+</ul>
+</div>
+<!--::: {.callout-note icon=false appearance="simple" style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto; font-size: 1.15em;"}
+This captures uncertainty from *which test cases we drew*, not from *which training cases we drew*. Repeated splits or cross-validation (Part I) address the latter.
+:::-->
+</section>
+<section id="why-pairing-helps" class="slide level2">
+<h2>Why Pairing Helps</h2>
+
+<img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Two histograms of bootstrap results. On the left, the bootstrap distributions of the test RMSE for the log model and the linear model are overlaid. On the right, the distribution of the paired difference in mean squared error is shown with a vertical dashed line at zero." width="1056"><ul>
+<li><strong>Left:</strong> each model’s RMSE moves a lot from resample to resample, and the two clouds overlap. Both models move <em>together</em> because they are scored on the same workers.</li>
+<li><strong>Right:</strong> taking the difference <em>within</em> each resample cancels that shared movement. What remains shows whether one model is consistently better; compare it with the dashed zero line.</li>
+</ul>
+</section>
+<section id="prediction-intervals-are-predictions-too" class="slide level2">
+<h2>Prediction Intervals Are Predictions Too</h2>
+<ul>
+<li>A point prediction answers “what value should I expect?”; a <strong>95% prediction interval</strong> answers “what range should I expect?” We can check whether its <strong>coverage</strong> on the test set matches the nominal 95%.</li>
+</ul>
+<div style="font-size: 0.95em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href=""></a><span class="co"># 95% prediction intervals for each test worker (columns: fit, lwr, upr)</span></span>
+<span id="cb9-2"><a href=""></a><span class="co"># log model: the interval is on the log-wage scale ...</span></span>
+<span id="cb9-3"><a href=""></a>pi3 <span class="ot">&lt;-</span> <span class="fu">predict</span>(m3, te, <span class="at">interval =</span> <span class="st">"prediction"</span>, <span class="at">level =</span> <span class="fl">0.95</span>)</span>
+<span id="cb9-4"><a href=""></a><span class="co"># ... so exponentiate both endpoints to get dollars per hour</span></span>
+<span id="cb9-5"><a href=""></a>lo3 <span class="ot">&lt;-</span> <span class="fu">exp</span>(pi3[, <span class="st">"lwr"</span>]);  hi3 <span class="ot">&lt;-</span> <span class="fu">exp</span>(pi3[, <span class="st">"upr"</span>])</span>
+<span id="cb9-6"><a href=""></a><span class="co"># linear model: already in dollars per hour, no back-transform needed</span></span>
+<span id="cb9-7"><a href=""></a>pi2 <span class="ot">&lt;-</span> <span class="fu">predict</span>(m2, te, <span class="at">interval =</span> <span class="st">"prediction"</span>, <span class="at">level =</span> <span class="fl">0.95</span>)</span>
+<span id="cb9-8"><a href=""></a></span>
+<span id="cb9-9"><a href=""></a><span class="co"># coverage = share of test workers whose OBSERVED wage falls inside [lo, hi]</span></span>
+<span id="cb9-10"><a href=""></a>cover  <span class="ot">&lt;-</span> <span class="cf">function</span>(lo, hi) <span class="fu">mean</span>(te<span class="sc">$</span>wages <span class="sc">&gt;=</span> lo <span class="sc">&amp;</span> te<span class="sc">$</span>wages <span class="sc">&lt;=</span> hi)</span>
+<span id="cb9-11"><a href=""></a></span>
+<span id="cb9-12"><a href=""></a><span class="co"># one row per model</span></span>
+<span id="cb9-13"><a href=""></a>pi_tab <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb9-14"><a href=""></a>  <span class="at">Model =</span> <span class="fu">c</span>(<span class="st">"Linear, wages ~ education + age"</span>, <span class="st">"Log model, back-transformed"</span>),</span>
+<span id="cb9-15"><a href=""></a>  <span class="co"># does coverage match the nominal 0.95?</span></span>
+<span id="cb9-16"><a href=""></a>  <span class="at">Coverage   =</span> <span class="fu">c</span>(<span class="fu">cover</span>(pi2[, <span class="st">"lwr"</span>], pi2[, <span class="st">"upr"</span>]), <span class="fu">cover</span>(lo3, hi3)),</span>
+<span id="cb9-17"><a href=""></a>  <span class="co"># sharpness: average interval length in $/hr (narrower is better, if coverage holds)</span></span>
+<span id="cb9-18"><a href=""></a>  <span class="at">Mean_width =</span> <span class="fu">c</span>(<span class="fu">mean</span>(pi2[, <span class="st">"upr"</span>] <span class="sc">-</span> pi2[, <span class="st">"lwr"</span>]), <span class="fu">mean</span>(hi3 <span class="sc">-</span> lo3)),</span>
+<span id="cb9-19"><a href=""></a>  <span class="co"># share of intervals whose lower limit is an impossible negative wage</span></span>
+<span id="cb9-20"><a href=""></a>  <span class="at">Share_lower_bound_below_0 =</span> <span class="fu">c</span>(<span class="fu">mean</span>(pi2[, <span class="st">"lwr"</span>] <span class="sc">&lt;</span> <span class="dv">0</span>), <span class="fu">mean</span>(lo3 <span class="sc">&lt;</span> <span class="dv">0</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="coverage-and-sharpness" class="slide level2">
+<h2>Coverage and Sharpness</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Test-set performance of 95% prediction intervals</caption>
+<colgroup>
+<col style="width: 41%">
+<col style="width: 11%">
+<col style="width: 14%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Coverage</th>
+<th style="text-align: right;">Mean_width</th>
+<th style="text-align: right;">Share_lower_bound_below_0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Linear, wages ~ education + age</td>
+<td style="text-align: right;">0.951</td>
+<td style="text-align: right;">25.748</td>
+<td style="text-align: right;">0.24</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Log model, back-transformed</td>
+<td style="text-align: right;">0.952</td>
+<td style="text-align: right;">24.517</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="font-size: 0.82em;">
+<ul>
+<li><span class="hl1">Coverage</span> should be near 0.95 (here 0.951 for the linear model and 0.952 for the log model). Check it first, then prefer the narrower (<em>sharper</em>) interval.</li>
+<li><span class="hl1">Negative lower limits</span> are impossible wages: 24% of the linear model’s intervals have one, vs.&nbsp;0% for the log model. Why?</li>
+</ul>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="hl1">Linear model (original scale):</span></p>
+<p><span class="math display">\[y = \beta_0 + \beta_1\,\text{educ} + \beta_2\,\text{age} + \beta_3\,\text{age}^2 + \varepsilon, \quad \varepsilon \sim N(0, \sigma^2)\]</span></p>
+<p>Approximate 95% interval: <span class="math inline">\(\hat y \,\pm\, 1.96\,\hat\sigma\)</span> (about <span class="math inline">\(\pm\)</span> 12.9 dollars per hour).</p>
+<ul>
+<li>The <strong>same width for everyone</strong>, whatever the predicted wage.</li>
+<li>The lower limit is negative whenever <span class="math inline">\(\hat y &lt; 1.96\,\hat\sigma\)</span>: for workers predicted to earn less than about 12.9 dollars per hour.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><span class="hl1">Log model (multiplicative scale):</span></p>
+<p><span class="math display">\[\log y = \beta_0 + \beta_1\,\text{educ} + \beta_2\,\text{age} + \beta_3\,\text{age}^2 + \beta_4\,\text{sex} + \beta_5\,\text{lang} + \varepsilon\]</span></p>
+<p>On the log scale the approximate 95% interval is <span class="math inline">\(\widehat{\log y} \pm 1.96\,\hat\sigma\)</span>. Exponentiating, since <span class="math inline">\(e^{a \pm b} = e^{a}\,e^{\pm b}\)</span>:</p>
+<p><span class="math display">\[\hat{m} \,/\, c \;\;\text{to}\;\; \hat{m} \cdot c, \qquad \hat{m}=e^{\widehat{\log y}},\quad c = e^{1.96\,\hat\sigma} \approx \text{2.18}\]</span></p>
+<ul>
+<li>The width is proportional to <span class="math inline">\(\hat{m}\)</span>: a <strong>fixed factor</strong> <span class="math inline">\(c\)</span> up and down, so higher predicted wages get wider intervals.</li>
+<li>Exponentiating a log-scale interval gives <strong>positive</strong> limits always, so no negative wages.</li>
+</ul>
+</div></div>
+</div>
+</section>
+<section id="where-the-two-intervals-differ" class="slide level2">
+<h2>Where the Two Intervals Differ</h2>
+
+<img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-23-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Two scatter plots of observed test wages against predicted wage with the 95 percent prediction interval drawn as two lines. In the left plot, for the linear model, the interval has constant width and its lower line drops below zero for low predicted wages, shown with a dashed horizontal line at zero. In the right plot, for the log model, the interval fans out as the predicted wage increases and its lower line stays above zero." width="1056"><ul>
+<li>Grey: observed test wages. Blue: the 95% interval limits. Dashed red: zero wages.</li>
+<li><strong>Left:</strong> the band is equally wide at every predicted wage, and its lower limit dips below zero for low predictions. <strong>Right:</strong> the band fans out as predictions grow, and its lower limit stays above zero.</li>
+<li>The funnel in the residual plot says spread grows with the wage, so the linear interval is too wide for low earners and too narrow for high earners; the log model’s interval follows the funnel.</li>
+</ul>
+</section>
+<section id="subgroup-analysis-overall-error-can-hide-who-the-model-fails" class="slide level2">
+<h2>Subgroup Analysis: Overall Error Can Hide Who the Model Fails</h2>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto; font-size: 1.15em;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p><span class="hl1">Subgroup error analysis:</span> compute the same metrics <em>within</em> meaningful groups of test cases – not just once for <em>all</em> test cases.</p>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><span class="hl1">The problem:</span> a global RMSE averages over all test cases, so a large group’s good performance can mask a small group’s poor performance.</li>
+<li>Recall from Part I: we built the test set to look like <strong>deployment</strong>, and the unit of prediction mattered.</li>
+<li>One overall score treats every kind of future case as equally represented and equally important.</li>
+<li><span class="hl1">Subgroup analysis</span> checks, case type by case type, whether the test score applies to each.
+<ul>
+<li>A group that barely appears in the test set is Part I’s warning that “the test set does not look like the future.”</li>
+<li>Part I’s group and time splits ask whether the model works on <em>new</em> patients, sites, or periods. Scoring <strong>by</strong> site, region, or period shows how it works for <em>each</em> of them.</li>
+</ul></li>
+</ul>
+</section>
+<section id="what-to-report-for-each-group" class="slide level2">
+<h2>What to Report for Each Group</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<div style="font-size: 0.92em;">
+<ul>
+<li>Per group, report the same metrics as for the whole test set:
+<ul>
+<li>the <strong>number of test cases</strong> <span class="math inline">\(n\)</span>: how much to trust the numbers;</li>
+<li><strong>RMSE</strong> and <strong>MAE</strong>: how large are the misses?</li>
+<li>the <strong>mean error</strong>: are predictions systematically too low or too high?</li>
+</ul></li>
+<li>Sign convention: error <span class="math inline">\(= y - \hat y\)</span>, so a <strong>positive</strong> mean error means the model <strong>under-predicts</strong> that group and a <strong>negative</strong> mean error means the model <strong>over-predicts</strong> that group.</li>
+<li>Why both size and direction: two groups can share an RMSE while one is predicted <em>accurately but noisily</em> (mean error near zero) and the other is <em>systematically under / over-predicted</em> (mean error clearly positive / negative). These need different remedies: more information for the first, a better model for the second.</li>
+</ul>
+</div>
+</div><div class="column" style="width:46%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-24-1.png" class="quarto-figure quarto-figure-center" alt="Two overlaid histograms of prediction errors for two groups with the same RMSE. Group X is centered at zero and wide. Group Y is narrow but centered well above zero. A vertical dashed line marks zero error." width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="computing-subgroup-errors" class="slide level2">
+<h2>Computing Subgroup Errors</h2>
+<div class="columns">
+<div class="column" style="width:38%;">
+<div style="font-size: 0.92em;">
+<ul>
+<li><span class="hl1">Goal:</span> score the <strong>log model’s</strong> test predictions (<code>p3</code>) separately within groups of test workers, using the same metrics as before. The model is <em>not</em> refit; we are only grouping the test cases.</li>
+<li><span class="hl1">Groups:</span> <code>sex</code> and <code>language</code> are already categories. <code>age</code> and <code>education</code> are numbers, so we cut them into bands (5 age bands, 3 schooling bands) with enough workers each.</li>
+<li><span class="hl1">Output:</span> one row per group with <span class="math inline">\(n\)</span>, RMSE, MAE, and mean error, plus an “All” row as the overall benchmark.</li>
+</ul>
+</div>
+</div><div class="column" style="width:62%;">
+<div style="font-size: 0.95em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href=""></a><span class="co"># 1. bands (right-closed): ages 0-24, 25-34, ...; schooling &lt;=11, 12-15, 16+</span></span>
+<span id="cb10-2"><a href=""></a>te<span class="sc">$</span>age_band <span class="ot">&lt;-</span> <span class="fu">cut</span>(te<span class="sc">$</span>age, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">24</span>, <span class="dv">34</span>, <span class="dv">44</span>, <span class="dv">54</span>, <span class="dv">100</span>),</span>
+<span id="cb10-3"><a href=""></a>                   <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"&lt;25"</span>, <span class="st">"25-34"</span>, <span class="st">"35-44"</span>, <span class="st">"45-54"</span>, <span class="st">"55+"</span>))</span>
+<span id="cb10-4"><a href=""></a>te<span class="sc">$</span>edu_band <span class="ot">&lt;-</span> <span class="fu">cut</span>(te<span class="sc">$</span>education, <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">11</span>, <span class="dv">15</span>, <span class="dv">30</span>),</span>
+<span id="cb10-5"><a href=""></a>                   <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"&lt;12 yrs"</span>, <span class="st">"12-15 yrs"</span>, <span class="st">"16+ yrs"</span>))</span>
+<span id="cb10-6"><a href=""></a></span>
+<span id="cb10-7"><a href=""></a><span class="co"># 2. metrics for every level of ONE grouping variable g (a factor)</span></span>
+<span id="cb10-8"><a href=""></a>sub_metrics <span class="ot">&lt;-</span> <span class="cf">function</span>(g, label) <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">levels</span>(g), <span class="cf">function</span>(l) {</span>
+<span id="cb10-9"><a href=""></a>  i <span class="ot">&lt;-</span> <span class="fu">which</span>(g <span class="sc">==</span> l)                   <span class="co"># test workers in this group</span></span>
+<span id="cb10-10"><a href=""></a>  <span class="fu">data.frame</span>(<span class="at">Variable =</span> label, <span class="at">Group =</span> l, <span class="at">n =</span> <span class="fu">length</span>(i),</span>
+<span id="cb10-11"><a href=""></a>             <span class="at">RMSE =</span> <span class="fu">rmse</span>(te<span class="sc">$</span>wages[i], p3[i]),</span>
+<span id="cb10-12"><a href=""></a>             <span class="at">MAE  =</span> <span class="fu">mae</span>(te<span class="sc">$</span>wages[i], p3[i]),</span>
+<span id="cb10-13"><a href=""></a>             <span class="at">Mean_error =</span> <span class="fu">mean</span>(te<span class="sc">$</span>wages[i] <span class="sc">-</span> p3[i]))   <span class="co"># observed - predicted</span></span>
+<span id="cb10-14"><a href=""></a>}))</span>
+<span id="cb10-15"><a href=""></a></span>
+<span id="cb10-16"><a href=""></a><span class="co"># 3. stack: an "All" row, then each grouping variable in turn</span></span>
+<span id="cb10-17"><a href=""></a>sub_tab <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb10-18"><a href=""></a>  <span class="fu">data.frame</span>(<span class="at">Variable =</span> <span class="st">"All"</span>, <span class="at">Group =</span> <span class="st">"-"</span>, <span class="at">n =</span> <span class="fu">nrow</span>(te),</span>
+<span id="cb10-19"><a href=""></a>             <span class="at">RMSE =</span> <span class="fu">rmse</span>(te<span class="sc">$</span>wages, p3), <span class="at">MAE =</span> <span class="fu">mae</span>(te<span class="sc">$</span>wages, p3),</span>
+<span id="cb10-20"><a href=""></a>             <span class="at">Mean_error =</span> <span class="fu">mean</span>(te<span class="sc">$</span>wages <span class="sc">-</span> p3)),</span>
+<span id="cb10-21"><a href=""></a>  <span class="fu">sub_metrics</span>(te<span class="sc">$</span>sex, <span class="st">"sex"</span>),         <span class="fu">sub_metrics</span>(te<span class="sc">$</span>language, <span class="st">"language"</span>),</span>
+<span id="cb10-22"><a href=""></a>  <span class="fu">sub_metrics</span>(te<span class="sc">$</span>age_band, <span class="st">"age"</span>),    <span class="fu">sub_metrics</span>(te<span class="sc">$</span>edu_band, <span class="st">"education"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div></div>
+<div style="font-size: 0.72em;">
+<p><span class="hl1">What the code does:</span></p>
+<ol type="1">
+<li><strong>Bands:</strong> <code>cut()</code> puts each test worker in one age band and one schooling band.</li>
+<li><strong><code>sub_metrics()</code>:</strong> for one grouping variable, loops over its groups, selects that group’s test workers, computes <span class="math inline">\(n\)</span>, RMSE, MAE, and mean error, and stacks the rows.</li>
+<li><strong><code>sub_tab</code>:</strong> an “All” row plus the rows for <code>sex</code>, <code>language</code>, <code>age</code>, and <code>education</code>: the table on the next slide.</li>
+</ol>
+</div>
+</section>
+<section id="reading-the-subgroup-table" class="slide level2">
+<h2>Reading the Subgroup Table</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div style="font-size: 0.9em;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Log model: test-set error by subgroup (dollars per hour; error = observed - predicted)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Group</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">Mean_error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">All</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: right;">1196</td>
+<td style="text-align: right;">6.47</td>
+<td style="text-align: right;">4.67</td>
+<td style="text-align: right;">0.33</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sex</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">612</td>
+<td style="text-align: right;">6.13</td>
+<td style="text-align: right;">4.37</td>
+<td style="text-align: right;">0.23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sex</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">584</td>
+<td style="text-align: right;">6.81</td>
+<td style="text-align: right;">4.99</td>
+<td style="text-align: right;">0.44</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">language</td>
+<td style="text-align: left;">English</td>
+<td style="text-align: right;">975</td>
+<td style="text-align: right;">6.54</td>
+<td style="text-align: right;">4.71</td>
+<td style="text-align: right;">0.39</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">language</td>
+<td style="text-align: left;">French</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">6.02</td>
+<td style="text-align: right;">4.58</td>
+<td style="text-align: right;">-0.02</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">language</td>
+<td style="text-align: left;">Other</td>
+<td style="text-align: right;">142</td>
+<td style="text-align: right;">6.21</td>
+<td style="text-align: right;">4.44</td>
+<td style="text-align: right;">0.13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td style="text-align: left;">&lt;25</td>
+<td style="text-align: right;">221</td>
+<td style="text-align: right;">5.02</td>
+<td style="text-align: right;">2.83</td>
+<td style="text-align: right;">-0.15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">age</td>
+<td style="text-align: left;">25-34</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">5.52</td>
+<td style="text-align: right;">4.22</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td style="text-align: left;">35-44</td>
+<td style="text-align: right;">323</td>
+<td style="text-align: right;">7.36</td>
+<td style="text-align: right;">5.72</td>
+<td style="text-align: right;">0.92</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">age</td>
+<td style="text-align: left;">45-54</td>
+<td style="text-align: right;">218</td>
+<td style="text-align: right;">6.98</td>
+<td style="text-align: right;">5.28</td>
+<td style="text-align: right;">-0.03</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td style="text-align: left;">55+</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: right;">7.52</td>
+<td style="text-align: right;">5.30</td>
+<td style="text-align: right;">-0.19</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">education</td>
+<td style="text-align: left;">&lt;12 yrs</td>
+<td style="text-align: right;">278</td>
+<td style="text-align: right;">5.84</td>
+<td style="text-align: right;">3.83</td>
+<td style="text-align: right;">0.51</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">education</td>
+<td style="text-align: left;">12-15 yrs</td>
+<td style="text-align: right;">611</td>
+<td style="text-align: right;">6.14</td>
+<td style="text-align: right;">4.43</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">education</td>
+<td style="text-align: left;">16+ yrs</td>
+<td style="text-align: right;">307</td>
+<td style="text-align: right;">7.55</td>
+<td style="text-align: right;">5.91</td>
+<td style="text-align: right;">0.73</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:42%;">
+<div style="font-size: 0.9em;">
+<ul>
+<li>Compare each row to <strong>All</strong>. RMSE and MAE typically rise for higher-wage, more spread-out groups, as the residual funnel showed. This is partly a <em>scale</em> effect, not necessarily a model defect.</li>
+<li><code>Mean_error</code> reveals <strong>bias</strong>: a group consistently under- or over-predicted even if its RMSE looks ordinary.</li>
+<li>Always read <span class="math inline">\(n\)</span> alongside the metrics.</li>
+<li><span class="hl1">Interesting in this table:</span>
+<ul>
+<li>Largest misses: <strong>education = 16+ yrs</strong>, RMSE 7.55 vs.&nbsp;6.47 overall.</li>
+<li>Largest bias: <strong>age = 35-44</strong>, mean error 0.92, so that group is systematically under-predicted.</li>
+<li>Smallest group: <strong>language = French</strong>, only <span class="math inline">\(n =\)</span> 79 test workers, so its row is noisy.</li>
+</ul></li>
+</ul>
+</div>
+</div></div>
+</section>
+<section id="subgroup-metrics-are-estimates-too-size-and-direction" class="slide level2">
+<h2>Subgroup Metrics Are Estimates Too: Size and Direction</h2>
+
+<img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-28-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Two forest plots with one row per sex and language group. The left plot shows each group's test RMSE with a 95 percent bootstrap interval and a vertical dashed line at the overall RMSE. The right plot shows each group's mean error with a 95 percent bootstrap interval and a vertical dashed line at zero. Smaller groups have wider intervals." width="1056"><ul>
+<li><strong>How to read it:</strong> each dot is a group’s estimate and the bar is its 95% bootstrap interval. <strong>Left:</strong> the dashed line is the overall RMSE. <strong>Right:</strong> the dashed line is zero, meaning no systematic bias. Small groups (small <span class="math inline">\(n\)</span>) have wide bars.</li>
+<li>Differences between subgroup RMSEs smaller than these intervals should <strong>not</strong> be called gaps, and a bias whose bar crosses zero is not clear evidence of systematic under- or over-prediction. This is the earlier skepticism about noisy subgroup <em>effects</em>, applied to subgroup <em>errors</em>.</li>
+</ul>
+</section>
+<section id="simulated-illustration-a-model-that-fits-the-majority" class="slide level2">
+<h2>Simulated Illustration: A Model That Fits the Majority</h2>
+<ul>
+<li><span class="hl1">Truth:</span> 10% of cases belong to a minority group whose outcome follows a <strong>different relationship</strong> with <span class="math inline">\(x\)</span> (different intercept and slope). A pooled model learns mostly the majority’s line.</li>
+<li><span class="hl1">Models:</span> one pooled line for everybody vs.&nbsp;separate lines per group, both fit on half the data.</li>
+<li><span class="hl1">Measurement:</span> test RMSE and mean error, overall and within each group.</li>
+</ul>
+<div style="font-size: 0.85em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">382</span>)</span>
+<span id="cb11-2"><a href=""></a></span>
+<span id="cb11-3"><a href=""></a><span class="co"># --- simulate the data: 4,000 cases ---</span></span>
+<span id="cb11-4"><a href=""></a>N   <span class="ot">&lt;-</span> <span class="dv">4000</span></span>
+<span id="cb11-5"><a href=""></a>grp <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(N, <span class="dv">1</span>, <span class="fl">0.10</span>)               <span class="co"># group label: 1 = minority (about 10%), 0 = majority</span></span>
+<span id="cb11-6"><a href=""></a>x   <span class="ot">&lt;-</span> <span class="fu">runif</span>(N, <span class="dv">0</span>, <span class="dv">10</span>)                  <span class="co"># one predictor, same range in both groups</span></span>
+<span id="cb11-7"><a href=""></a></span>
+<span id="cb11-8"><a href=""></a><span class="co"># truth: majority  y = 5 + 2x + noise;  minority  y = (5 - 4) + (2 + 1.2)x + noise</span></span>
+<span id="cb11-9"><a href=""></a><span class="co">#        i.e., the minority has a different intercept AND a different slope</span></span>
+<span id="cb11-10"><a href=""></a>y   <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> x <span class="sc">+</span> grp <span class="sc">*</span> (<span class="sc">-</span><span class="dv">4</span> <span class="sc">+</span> <span class="fl">1.2</span> <span class="sc">*</span> x) <span class="sc">+</span> <span class="fu">rnorm</span>(N, <span class="dv">0</span>, <span class="dv">3</span>)     <span class="co"># noise SD 3</span></span>
+<span id="cb11-11"><a href=""></a>sim <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(y, x, <span class="at">grp =</span> <span class="fu">factor</span>(grp, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Majority"</span>, <span class="st">"Minority"</span>)))</span>
+<span id="cb11-12"><a href=""></a></span>
+<span id="cb11-13"><a href=""></a><span class="co"># --- random 50/50 split: fit on one half, score on the other ---</span></span>
+<span id="cb11-14"><a href=""></a>s_idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(N, N <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb11-15"><a href=""></a>s_tr  <span class="ot">&lt;-</span> sim[s_idx, ]                   <span class="co"># training half</span></span>
+<span id="cb11-16"><a href=""></a>s_te  <span class="ot">&lt;-</span> sim[<span class="sc">-</span>s_idx, ]                  <span class="co"># test half</span></span>
+<span id="cb11-17"><a href=""></a></span>
+<span id="cb11-18"><a href=""></a><span class="co"># --- two competing models, both fit on the training half only ---</span></span>
+<span id="cb11-19"><a href=""></a>pooled <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> s_tr)        <span class="co"># one line for everybody (ignores group)</span></span>
+<span id="cb11-20"><a href=""></a>inter  <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x <span class="sc">*</span> grp, <span class="at">data =</span> s_tr)  <span class="co"># own intercept and slope per group (interaction)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="the-overall-score-looks-fine-the-minority-group-is-not" class="slide level2">
+<h2>The Overall Score Looks Fine; The Minority Group Is Not</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div style="font-size: 1em;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Test RMSE and mean error (observed - predicted) by group</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Group</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">Mean_error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pooled line</td>
+<td style="text-align: left;">Overall</td>
+<td style="text-align: right;">3.21</td>
+<td style="text-align: right;">0.24</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pooled line</td>
+<td style="text-align: left;">Majority</td>
+<td style="text-align: right;">2.97</td>
+<td style="text-align: right;">0.02</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pooled line</td>
+<td style="text-align: left;">Minority</td>
+<td style="text-align: right;">4.74</td>
+<td style="text-align: right;">2.09</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Separate lines</td>
+<td style="text-align: left;">Overall</td>
+<td style="text-align: right;">2.97</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Separate lines</td>
+<td style="text-align: left;">Majority</td>
+<td style="text-align: right;">2.98</td>
+<td style="text-align: right;">0.24</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Separate lines</td>
+<td style="text-align: left;">Minority</td>
+<td style="text-align: right;">2.90</td>
+<td style="text-align: right;">-0.07</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--Note: mean error is exactly zero only on the *training* data (least squares with an intercept). On test data the Overall mean error is near, not exactly, zero.-->
+</div>
+</div><div class="column" style="width:52%;">
+<div style="font-size: 0.85em;">
+<ul>
+<li><span class="hl1">Overall row:</span> the headline score. Because 90% of cases are in the majority, it is driven almost entirely by how well the majority is fit, so it can look fine for <em>both</em> models.</li>
+<li><span class="hl1">Group rows:</span> scoring Majority and Minority separately exposes the difference. Under the pooled line, check the Minority row’s RMSE and <strong>mean error</strong>: a clearly nonzero mean error means the model misses that group in a consistent direction.</li>
+<li><span class="hl1">Separate lines:</span> giving each group its own intercept and slope should leave the Overall row nearly unchanged but fix the Minority row.</li>
+</ul>
+</div>
+</div></div>
+
+<img data-src="13_02_evaluating_regression_predictions_files/figure-revealjs/unnamed-chunk-32-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="Scatter plot of the simulated test data with majority cases in grey and minority cases in red. The pooled fitted line, in black, tracks the grey cloud but sits too high at low x and too low at high x for the red minority cloud. Dashed colored lines show the separate group fits." width="912"></section>
+<section id="what-subgroup-errors-do-and-do-not-tell-you" class="slide level2">
+<h2>What Subgroup Errors Do and Do Not Tell You</h2>
+<ul>
+<li>The plot on the previous slide shows that the pooled line sits too high for the minority at low <span class="math inline">\(x\)</span> and too low at high <span class="math inline">\(x\)</span>.</li>
+<li>The diagnosis is clear – an interaction was missing. The <em>overall</em> RMSE improved only modestly when we fixed it, but the minority group’s error and bias shrank substantially.</li>
+<li>Because the minority is only about 10% of cases, an <strong>overall</strong> score cannot reveal it. Subgroup checks must be planned, not stumbled upon.</li>
+</ul>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto; font-size: 1.15em;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<ul>
+<li><span class="hl1">Plan subgroups in advance:</span> pick groups tied to the use case or to fairness concerns <em>before</em> looking at scores. Scanning dozens of cuts and highlighting the worst invites false alarms.</li>
+<li><span class="hl1">Higher error is not automatically unfairness</span>, and equal error is not automatically fairness. Error levels also reflect each group’s <em>irreducible</em> variation, and what an error costs differs by use.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+
+<section id="a-reporting-checklist-for-predictive-models" class="slide level2">
+<h2>A Reporting Checklist for Predictive Models</h2>
+<ol type="1">
+<li><strong>State the target and the use case</strong>: what is predicted, in what units, for which kind of new case.</li>
+<li><strong>Describe the split</strong> and why it mimics deployment (random, time, group); confirm the test set was used once.</li>
+<li><strong>Show baselines</strong> alongside the model on the <em>same</em> test cases.</li>
+<li><strong>Give RMSE and MAE in original units</strong>, plus test-set <span class="math inline">\(R^2\)</span> (not training <span class="math inline">\(R^2\)</span>), and comment on any disagreement.</li>
+<li><strong>Check calibration and residual patterns</strong> on the test set, not just an average.</li>
+<li><strong>Quantify uncertainty</strong> in the score (bootstrap or repeated splits), especially when comparing models, and check that prediction intervals achieve their stated coverage.</li>
+<li><strong>Report planned subgroup errors</strong> with sample sizes and intervals, including bias (mean error) as well as magnitude.</li>
+<li><strong>Say what the model should not be used for</strong>: ranges, groups, or time periods the test set did not represent.</li>
+</ol>
+</section>
+<section id="key-takeaways" class="slide level2">
+<h2>Key Takeaways</h2>
+<ul>
+<li><p><strong>Judge every model against a baseline.</strong> Test error means little alone; “predict the training mean,” a group mean, or last period’s value is the bar to clear.</p></li>
+<li><p><strong>RMSE and MAE answer different questions.</strong> Both are in the units of <span class="math inline">\(y\)</span>; RMSE penalizes big misses more and is minimized by the mean, MAE by the median. When they disagree, inspect the error distribution and pick by the cost of errors.</p></li>
+<li><p><strong>Test-set <span class="math inline">\(R^2\)</span> is skill over the baseline</strong>, <span class="math inline">\(1 - \text{MSE}_{\text{model}}/\text{MSE}_{\text{baseline}}\)</span>. It can be negative, and it is not the training <span class="math inline">\(R^2\)</span> of earlier modules.</p></li>
+<li><p><strong>Scores are estimates.</strong> Bootstrap the test cases, compare models with <em>paired</em> differences, and check calibration and interval coverage rather than trusting a single number.</p></li>
+<li><p><strong>Break errors down by subgroup, and read them with their sample sizes.</strong> Overall metrics can hide a poorly served minority; small groups give noisy error estimates, so plan the comparisons and report intervals.</p></li>
+<li><p><strong>Main message:</strong> a model is only as trustworthy as the evidence behind it. Test it on new data, compare it with a simple baseline, report errors in real units with their uncertainty, and check how it does for each group, not just on average.</p></li>
+</ul>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="13_02_evaluating_regression_predictions_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1400,
+
+        height: 788,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
