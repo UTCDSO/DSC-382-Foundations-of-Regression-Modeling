@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: transparent;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+/* MathJax SVG overlay elements */
+.mjx-label {
+  position: absolute;
+  pointer-events: none;
+}
+/* CHANGED: Increased height from 430px to 460px to prevent bottom cutoff */
+#wrap {
+  position: relative;
+  width: 450px;
+  height: 460px;
+}
+/* CHANGED: Increased height from 430px to 460px to match wrap container */
+canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 450px;
+  height: 460px;
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="900" height="920"></canvas>
+</div>
+<script>
+// ── Setup ────────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+const W = 900, H = 920; // Adjusted logical height to scale smoothly with CSS frame
+
+const C = {
+  navy:   '#1a2744',
+  orange: '#e07b39',
+  green:  '#2a7f62',
+  cloud:  '#e8ecf5',
+  samp:   '#fff3ea',
+  distbg: '#e8f4f0',
+  gray:   '#777777',
+};
+
+// ── Helpers ──────────────────────────────────────────────────
+function roundRect(x,y,w,h,r,fill,stroke,lw=3) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+  if(fill){  ctx.fillStyle=fill;   ctx.fill(); }
+  if(stroke){ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();}
+}
+
+// ── Draw everything on canvas ────────────────────────────────
+const rand = mkrng(7);
+
+// 1. Population ellipse
+const popCX=450, popCY=118, popRX=370, popRY=92;
+for(let i=0;i<40;i++){
+  let dx,dy;
+  do{ dx=(rand()-0.5)*2; dy=(rand()-0.5)*2; }while(dx*dx+dy*dy>1);
+  const x=popCX+dx*popRX*0.88, y=popCY+dy*popRY*0.78;
+  ctx.beginPath(); ctx.arc(x,y,4,0,2*Math.PI);
+  ctx.fillStyle=C.navy; ctx.globalAlpha=0.22; ctx.fill(); ctx.globalAlpha=1;
+}
+ctx.beginPath();
+ctx.ellipse(popCX,popCY,popRX,popRY,0,0,2*Math.PI);
+ctx.strokeStyle=C.navy; ctx.lineWidth=3.5; ctx.stroke();
+txt('Population', popCX, popCY-22, 36, C.navy, 'center','bold');
+txt('true slope \u03B2\u2081 = 2.50', popCX, popCY+18, 32, '#444','center');
+
+// 2. Arrows population → samples
+const arrowTopY = popCY+popRY+8;
+const arrowBotY = 316;
+const midArrowY = arrowTopY+(arrowBotY-arrowTopY)*0.48;
+const arrowXs = [130, 450, 770];
+arrowXs.forEach(x => arrow(x, arrowTopY, x, arrowBotY, C.navy, 3, 20, 24));
+roundRect(310, midArrowY-20, 280, 40, 8, 'rgba(255,255,255,0.88)', null);
+txt('draw many samples of size n', 450, midArrowY, 30, C.gray, 'center');
+
+// 3. Three sample boxes (CHANGED: Shifted entire row left by 25px to open up canvas room on the right edge)
+const boxW=180, boxH=110, boxY=324;
+const boxXs=[15, 335, 655];
+const slopes=['2.31','2.67','2.44'];
+boxXs.forEach((x,i) => {
+  roundRect(x, boxY, boxW, boxH, 14, C.samp, C.orange, 3.5);
+  txt(`Sample ${i+1}`, x+boxW/2, boxY+22, 21, C.navy, 'center','bold');
+  txt(`n = 100`, x+boxW/2, boxY+88, 18, C.gray, 'center');
+});
+
+// 4. Dots to the RIGHT of sample 3 (CHANGED: Increased spacing from the box and kept them safely inside the 900px canvas limit)
+ctx.globalAlpha = 1.0;
+const dotRowY = boxY + boxH/2;
+const dotStartX = boxXs[2] + boxW + 35; // 35px padding between box edge and first dot
+const dotXs = [dotStartX, dotStartX+20, dotStartX+40];
+dotXs.forEach((x, i) => {
+  ctx.beginPath(); 
+  ctx.arc(x, dotRowY, 5.5, 0, 2*Math.PI);
+  ctx.fillStyle = C.orange;
+  ctx.globalAlpha = 0.3 + i*0.25;
+  ctx.fill();
+});
+ctx.globalAlpha = 1.0; // Reset alpha container safely
+
+// 5. Dot bank below samples
+const dotBankY = boxY + boxH + 28;
+const dotBankH = 66;
+const rand2 = mkrng(99);
+for(let i=0;i<130;i++){
+  const u1=rand2(), u2=rand2();
+  const z=Math.sqrt(-2*Math.log(Math.max(u1,1e-9)))*Math.cos(2*Math.PI*u2);
+  const x = 450 + z*115;
+  const y = dotBankY + rand2()*dotBankH;
+  if(x<55||x>845) continue;
+  ctx.beginPath(); ctx.arc(x,y,4.5,0,2*Math.PI);
+  ctx.fillStyle=C.green; ctx.globalAlpha=0.30; ctx.fill(); ctx.globalAlpha=1;
+}
+mjLabel(`\\text{collect }\\widehat{\\beta}_1 \\text{from each sample}`,    
+    450, dotBankY + 90, 0.9, C.gray, 'center');
+
+// 6. Converging arrows → distribution
+const convY1 = dotBankY + dotBankH + 8;
+const convY2 = 710; 
+arrow(130, convY1, 450, convY2, C.green, 2.5, 20, 24);
+arrow(450, convY1, 450, convY2, C.green, 2.5, 20, 24);
+arrow(770, convY1, 450, convY2, C.green, 2.5, 20, 24);
+
+// 7. Sampling distribution box (Enlarged Container)
+const distW=700, distH=190, distX=(W-distW)/2, distY=708;
+roundRect(distX, distY, distW, distH, 16, C.distbg, C.green, 4);
+
+// Normal distribution curve baseline shifted up to leave room for the bracket inside
+const bx0=distX+30, bx1=distX+distW-30, by0=distY+distH-52;
+const bcx=(bx0+bx1)/2, brange=(bx1-bx0)/2.2;
+ctx.beginPath(); ctx.moveTo(bx0,by0);
+for(let t=0;t<=1;t+=0.005){
+  const bx=bx0+t*(bx1-bx0);
+  const z=(bx-bcx)/brange*3;
+  const by=by0-(distH-105)*Math.exp(-0.5*z*z); 
+  ctx.lineTo(bx,by);
+}
+ctx.lineTo(bx1,by0); ctx.closePath();
+ctx.fillStyle='rgba(42,127,98,0.2)'; ctx.fill();
+ctx.strokeStyle=C.green; ctx.lineWidth=2.5; ctx.stroke();
+
+// dashed centre line
+ctx.strokeStyle=C.navy; ctx.lineWidth=2.5; ctx.setLineDash([8,5]);
+ctx.beginPath(); ctx.moveTo(bcx,distY+55); ctx.lineTo(bcx,by0); ctx.stroke();
+ctx.setLineDash([]);
+
+// SE bracket (Positioned safely above the bottom edge of the green container)
+const seHW=92, seY=distY+distH-42;
+ctx.strokeStyle=C.orange; ctx.lineWidth=2.5;
+ctx.beginPath(); ctx.moveTo(bcx-seHW,seY); ctx.lineTo(bcx+seHW,seY); ctx.stroke();
+[bcx-seHW, bcx+seHW].forEach(x=>{
+  ctx.beginPath(); ctx.moveTo(x,seY-7); ctx.lineTo(x,seY+7); ctx.stroke();
+});
+
+// ── Core Canvas Engine Utilities ──────────────────────────────
+function arrow(x1,y1,x2,y2,color,lw=3.5,hw=10,hl=12) {
+  const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy);
+  const ux=dx/len, uy=dy/len;
+  ctx.strokeStyle=color; ctx.lineWidth=lw;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-ux*hl,y2-uy*hl); ctx.stroke();
+  ctx.fillStyle=color;
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-ux*hl-uy*hw/2, y2-uy*hl+ux*hw/2);
+  ctx.lineTo(x2-ux*hl+uy*hw/2, y2-uy*hl-ux*hw/2);
+  ctx.closePath(); ctx.fill();
+}
+function txt(text,x,y,size=22,color=C.navy,align='center',weight='normal') {
+  ctx.fillStyle=color; ctx.font=`${weight} ${size}px 'Segoe UI',system-ui,sans-serif`;
+  ctx.textAlign=align; ctx.textBaseline='middle'; ctx.fillText(text,x,y);
+}
+function mkrng(seed) {
+  let s=seed; return ()=>{ s=(s*1664525+1013904223)&0xffffffff; return (s>>>0)/0xffffffff; };
+}
+
+// ── MathJax overlay helper ───────────────────────────────────
+function mjLabel(latex, cx, cy, sizeem=1.05, color='#1a2744') {
+  const wrap = document.getElementById('wrap');
+  const div = document.createElement('div');
+  div.style.cssText = `
+    position:absolute; left:${cx/2}px; top:${cy/2}px;
+    transform:translate(-50%,-50%); color:${color};
+    font-size:${sizeem}em; line-height:1; white-space:nowrap;
+  `;
+  div.innerHTML = `\\(${latex}\\)`;
+  wrap.appendChild(div);
+  return div;
+}
+
+// ── MathJax Dynamic Rendering Orchestration ─────────────────
+window.MathJax = window.MathJax || {};
+
+function placeMathLabels() {
+  // Title Header text placed clearly over the curve
+  mjLabel(`\\text{Sampling Distribution of }\\widehat{\\beta}_1`,    
+    W/2, distY+distH/15+10, 0.95, C.green,'center','bold');
+
+  // Centered Sample slope values (CHANGED: Updated dynamic centers to match new box coordinates)
+  const slopeVals = ['2.31','2.67','2.44'];
+  boxXs.forEach((x,i) => {
+    mjLabel(`\\widehat{\\beta}_1 = ${slopeVals[i]}`, x + (boxW / 2), boxY + 58, 1.0, C.orange);
+  });
+
+  // SE label positioned snugly inside the lower edge border
+  mjLabel(`\\text{SE}(\\widehat{\\beta}_1)`, bcx, seY+18, 0.9, C.orange);
+
+  if(window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise();
+  }
+}
+
+window.addEventListener('load', () => {
+  if(window.MathJax && MathJax.startup && MathJax.startup.promise) {
+    MathJax.startup.promise.then(placeMathLabels);
+  } else {
+    setTimeout(placeMathLabels, 800);
+  }
+});
+</script>
+</body>
+</html>
