@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="10_01_blocks_and_fixed_effects_files/libs/clipboard/clipboard.min.js"></script>
+<script src="10_01_blocks_and_fixed_effects_files/libs/quarto-html/tabby.min.js"></script>
+<script src="10_01_blocks_and_fixed_effects_files/libs/quarto-html/popper.min.js"></script>
+<script src="10_01_blocks_and_fixed_effects_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="10_01_blocks_and_fixed_effects_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="10_01_blocks_and_fixed_effects_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="10_01_blocks_and_fixed_effects_files/libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.38">
+
+  <meta name="author" content="Foundations of Regression and Predictive Modeling James Scott | Abhra Sarkar | UT-Austin">
+  <title>Blocks and Fixed Effects</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="10_01_blocks_and_fixed_effects_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="10_01_blocks_and_fixed_effects_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #24292e;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #24292e; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #d73a49; } /* Attribute */
+    code span.bn { color: #005cc5; } /* BaseN */
+    code span.bu { color: #d73a49; } /* BuiltIn */
+    code span.cf { color: #d73a49; } /* ControlFlow */
+    code span.ch { color: #032f62; } /* Char */
+    code span.cn { color: #005cc5; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #d73a49; } /* DataType */
+    code span.dv { color: #005cc5; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #d73a49; font-weight: bold; } /* Extension */
+    code span.fl { color: #005cc5; } /* Float */
+    code span.fu { color: #6f42c1; } /* Function */
+    code span.im { color: #032f62; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #d73a49; } /* Keyword */
+    code span.op { color: #24292e; } /* Operator */
+    code span.ot { color: #6f42c1; } /* Other */
+    code span.pp { color: #d73a49; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #005cc5; } /* SpecialChar */
+    code span.ss { color: #032f62; } /* SpecialString */
+    code span.st { color: #032f62; } /* String */
+    code span.va { color: #e36209; } /* Variable */
+    code span.vs { color: #032f62; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="10_01_blocks_and_fixed_effects_files/libs/revealjs/dist/theme/quarto-4c62bde23b9023ce13009a62e029589d.css">
+  <link rel="stylesheet" href="custom.css">
+  <link href="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Blocks and Fixed Effects</h1>
+  <p class="subtitle">Getting Nuisance Variation Out of the Way</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Foundations of Regression and Predictive Modeling<br>James Scott | Abhra Sarkar | UT-Austin 
+</div>
+</div>
+</div>
+
+</section>
+<section id="from-interchangeable-units-to-structured-experiments" class="slide level2">
+<h2>From Interchangeable Units to Structured Experiments</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li><span class="hl1">Recap:</span>
+<ul>
+<li>Randomized experiments, A/B tests, and treatment arms analyzed as one-way ANOVA / dummy-variable regression, with planned contrasts and crossed-factor interactions.</li>
+<li>Those units were <em>interchangeable</em> – they looked much like one another.</li>
+</ul></li>
+<li><span class="hl1">Limitations:</span>
+<ul>
+<li>Real experiments usually run <em>inside structure</em>: treatments get assigned within stores, batches, clinics, shifts, or teams, and the same unit is sometimes measured more than once.</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><span class="hl1">Learning objectives today:</span>
+<ul>
+<li>Recognize nuisance variation and why it inflates standard errors.</li>
+<li>Use blocking (in the design) and fixed effects (in the model) to remove it.</li>
+<li>Distinguish a blocked factor from one merely adjusted for after the fact.</li>
+<li>See fixed effects as dummy-variable regression, generalized to many kinds of nuisance groups.</li>
+<li>Identify the correct <em>assignment unit</em> for an analysis.</li>
+</ul></li>
+</ul>
+</div></div>
+</section>
+<section id="nuisance-variation" class="slide level2">
+<h2>Nuisance Variation</h2>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p><span class="hl1">Nuisance variation:</span> variation in the outcome that is real and often large, but has nothing to do with the question being asked.</p>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><p>A downtown taco shop rings up bigger tickets than a suburban one, whether or not a kiosk suggests a drink. A patient with naturally high blood pressure outpaces one with naturally low blood pressure on <em>any</em> drug.</p></li>
+<li><p>Left alone, nuisance variation lands in the regression’s error term <span class="math inline">\(\epsilon_i\)</span> – it inflates the standard error of the treatment effect and can bury it entirely.</p></li>
+<li><p><span class="hl1">Where it shows up:</span> sites and stores, manufacturing batches, human evaluators or graders, teams, classrooms, clinicians, and time periods (shifts, days, months) are all common sources.</p></li>
+<li><p>This module is about the standard tools for getting nuisance variation out of the way: <span class="hl1">blocking</span> in the design, <span class="hl1">fixed effects</span> in the model, and <span class="hl1">paired or repeated measurements</span> as the strongest version of both.</p></li>
+</ul>
+</section>
+<section id="nuisance-variation-vs.-confounding" class="slide level2">
+<h2>Nuisance Variation vs.&nbsp;Confounding</h2>
+<div style="font-size: 0.92em;">
+<ul>
+<li>Both are “other variables” that affect the outcome.</li>
+<li>The difference is whether that variable <em>also</em> points into treatment assignment, not just the outcome.</li>
+</ul>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="10_01_blocks_and_fixed_effects_files/figure-revealjs/unnamed-chunk-1-1.png" class="quarto-figure quarto-figure-center" alt="A directed acyclic graph with three nodes: store, prompt, and ticket. An arrow points from store to ticket, and a highlighted arrow points from prompt to ticket. There is no arrow from store to prompt, because the prompt was randomized within every store." width="441"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="hl1">Nuisance:</span> store affects ticket size, but not prompt assignment (randomized within store) – no backdoor path opens.</p>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="10_01_blocks_and_fixed_effects_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center" alt="A directed acyclic graph with three nodes: store, prompt, and ticket. Arrows point from store to prompt and from store to ticket, and a highlighted arrow points from prompt to ticket, forming a confounding triangle." width="441"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="hl1">Confounder:</span> store now also drives prompt assignment – a backdoor path opens, and skipping store biases the estimate itself.</p>
+</div></div>
+<ul>
+<li>Blocking/fixed effects solve a <span class="hl1">variance problem</span> (left); confounder adjustment solves a <span class="hl1">bias problem</span> (right).</li>
+</ul>
+</section>
+<section id="simulated-illustration-the-kiosk-prompt-example" class="slide level2">
+<h2>Simulated Illustration: The Kiosk Prompt Example</h2>
+<ul>
+<li>A fast-casual chain wants to know whether a kiosk prompt – “Add a drink for $1.50?” – raises the average ticket.</li>
+<li>The prompt is a store-wide kiosk <em>configuration</em>, so individual customers can’t be randomized.</li>
+<li>The randomization unit is the <strong>store-day</strong>: for each of 16 stores over 30 days, each day is assigned prompt-on or prompt-off, with exactly 15 of each <em>per store</em>.</li>
+</ul>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>“Exactly 15 of each per store” is the design decision that matters: each store is a <span class="hl1">block</span> – a group of more comparable units (days at the same store) inside which the experiment is run separately.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">382</span>)</span>
+<span id="cb1-2"><a href=""></a>n_stores <span class="ot">&lt;-</span> <span class="dv">16</span>; n_days <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb1-3"><a href=""></a>store_id <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">"S%02d"</span>, <span class="dv">1</span><span class="sc">:</span>n_stores)</span>
+<span id="cb1-4"><a href=""></a>store_base <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">10.3</span>, <span class="fl">14.2</span>, <span class="at">length.out =</span> n_stores)  <span class="co"># store-to-store spread</span></span>
+<span id="cb1-5"><a href=""></a>dow <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Mon"</span>,<span class="st">"Tue"</span>,<span class="st">"Wed"</span>,<span class="st">"Thu"</span>,<span class="st">"Fri"</span>,<span class="st">"Sat"</span>,<span class="st">"Sun"</span>)</span>
+<span id="cb1-6"><a href=""></a></span>
+<span id="cb1-7"><a href=""></a>kiosk <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(n_stores), <span class="cf">function</span>(s) {</span>
+<span id="cb1-8"><a href=""></a>  prompt <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">each =</span> n_days <span class="sc">/</span> <span class="dv">2</span>))   <span class="co"># 15/15 within store</span></span>
+<span id="cb1-9"><a href=""></a>  <span class="fu">data.frame</span>(<span class="at">store_id =</span> store_id[s], <span class="at">day =</span> <span class="dv">1</span><span class="sc">:</span>n_days,</span>
+<span id="cb1-10"><a href=""></a>             <span class="at">day_of_week =</span> <span class="fu">factor</span>(dow[((<span class="dv">1</span><span class="sc">:</span>n_days <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">%%</span> <span class="dv">7</span>) <span class="sc">+</span> <span class="dv">1</span>], <span class="at">levels =</span> dow),</span>
+<span id="cb1-11"><a href=""></a>             <span class="at">prompt =</span> prompt)</span>
+<span id="cb1-12"><a href=""></a>}))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="the-kiosk-prompt-design-visualized-store-x-day" class="slide level2">
+<h2>The Kiosk Prompt Design, Visualized: Store x Day</h2>
+
+<img data-src="10_01_blocks_and_fixed_effects_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="A grid with 16 rows, one per store, and 30 columns, one per day. Each cell is grey if the prompt was off that store-day or blue if it was on. Within every row exactly 15 cells are blue and 15 are grey, showing the balanced within-store randomization." width="864"><ul>
+<li>Each row is one store’s 30-day randomization; each cell is one store-day. Every row has exactly 15 grey and 15 blue cells – the “exactly 15 of each per store” design decision, made visible.</li>
+</ul>
+</section>
+<section id="store-level-spread-in-ticket-size" class="slide level2">
+<h2>Store-Level Spread in Ticket Size</h2>
+<p>The store-days differ enormously before we even ask about the prompt – store-level mean tickets run from about $10.30 to $14.20, a four-dollar spread, when the effect we’re hunting for is a few dimes. Picking up the design from the last slide, here is the <em>outcome</em> being simulated on top of it:</p>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href=""></a><span class="co"># ...continuing the kiosk skeleton from the last slide</span></span>
+<span id="cb2-2"><a href=""></a>kiosk<span class="sc">$</span>is_weekend <span class="ot">&lt;-</span> kiosk<span class="sc">$</span>day_of_week <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Sat"</span>, <span class="st">"Sun"</span>)</span>
+<span id="cb2-3"><a href=""></a></span>
+<span id="cb2-4"><a href=""></a><span class="co"># The outcome: each store's own baseline, a weekend</span></span>
+<span id="cb2-5"><a href=""></a><span class="co"># bump, a modest prompt effect, and noise</span></span>
+<span id="cb2-6"><a href=""></a>store_lookup <span class="ot">&lt;-</span> <span class="fu">setNames</span>(store_base, store_id)</span>
+<span id="cb2-7"><a href=""></a>kiosk<span class="sc">$</span>avg_ticket <span class="ot">&lt;-</span></span>
+<span id="cb2-8"><a href=""></a>  store_lookup[kiosk<span class="sc">$</span>store_id] <span class="sc">+</span></span>
+<span id="cb2-9"><a href=""></a>  <span class="fl">0.8</span> <span class="sc">*</span> kiosk<span class="sc">$</span>is_weekend <span class="sc">+</span></span>
+<span id="cb2-10"><a href=""></a>  <span class="fl">0.45</span> <span class="sc">*</span> kiosk<span class="sc">$</span>prompt <span class="sc">+</span></span>
+<span id="cb2-11"><a href=""></a>  <span class="fu">rnorm</span>(<span class="fu">nrow</span>(kiosk), <span class="dv">0</span>, <span class="fl">0.55</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="10_01_blocks_and_fixed_effects_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center" alt="A dot plot of average ticket size for 16 taco-chain stores, ranging from about ten dollars and thirty cents to about fourteen dollars and twenty cents, with a dashed horizontal line marking the overall average. The stores are spread widely along this range, illustrating that store identity accounts for far more variation in ticket size than a kiosk prompt plausibly could." width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>This between-store spread is <span class="hl1">nuisance</span>: real, large, and irrelevant to the prompt – but it will contaminate any comparison that doesn’t account for it.</li>
+</ul>
+</section>
+<section id="the-naive-model-and-where-its-noise-comes-from" class="slide level2">
+<h2>The Naive Model and Where Its Noise Comes From</h2>
+<p>Ignore the stores and fit the one-dummy model from last module:</p>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href=""></a><span class="co"># naive model</span></span>
+<span id="cb3-2"><a href=""></a>naive_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(avg_ticket <span class="sc">~</span> prompt, <span class="at">data =</span> kiosk)</span>
+<span id="cb3-3"><a href=""></a><span class="fu">round</span>(<span class="fu">cbind</span>(</span>
+<span id="cb3-4"><a href=""></a>  <span class="at">Estimate =</span> <span class="fu">coef</span>(<span class="fu">summary</span>(naive_model))[<span class="st">"prompt"</span>, <span class="dv">1</span>],</span>
+<span id="cb3-5"><a href=""></a>  <span class="at">SE       =</span> <span class="fu">coef</span>(<span class="fu">summary</span>(naive_model))[<span class="st">"prompt"</span>, <span class="dv">2</span>],</span>
+<span id="cb3-6"><a href=""></a>  <span class="fu">t</span>(<span class="fu">confint</span>(naive_model)[<span class="st">"prompt"</span>, ])</span>
+<span id="cb3-7"><a href=""></a>), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Naive model: avg_ticket ~ prompt</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">2.5 %</th>
+<th style="text-align: right;">97.5 %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">prompt</td>
+<td style="text-align: right;">0.527</td>
+<td style="text-align: right;">0.126</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.776</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></div>
+<ul>
+<li>The point estimate is fine: because randomization was balanced <em>within every store</em>, the naive comparison isn’t biased.</li>
+<li>But the confidence interval is wide – too wide to responsibly price a chain-wide rollout.</li>
+</ul>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>The width comes from the model’s <em>single</em> error bucket. Into it went day-to-day noise within stores <strong>and</strong> the entire four-dollar spread between stores. Randomization guarantees the estimate isn’t biased; it does nothing to keep nuisance variation out of the error term.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="fixed-effects-the-blocked-analysis" class="slide level2">
+<h2>Fixed Effects: The Blocked Analysis</h2>
+<p>Since randomization happened <em>within</em> stores, the comparison should too: on prompt days, was each store above its own normal? In regression form, that means adding <strong>store dummies</strong>.</p>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href=""></a><span class="co"># model with blocking</span></span>
+<span id="cb4-2"><a href=""></a>store_fe_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(avg_ticket <span class="sc">~</span> prompt <span class="sc">+</span> store_id,</span>
+<span id="cb4-3"><a href=""></a>                      <span class="at">data =</span> kiosk)</span>
+<span id="cb4-4"><a href=""></a><span class="fu">round</span>(<span class="fu">cbind</span>(</span>
+<span id="cb4-5"><a href=""></a>  <span class="at">Estimate =</span> <span class="fu">coef</span>(<span class="fu">summary</span>(store_fe_model))[<span class="st">"prompt"</span>, <span class="dv">1</span>],</span>
+<span id="cb4-6"><a href=""></a>  <span class="at">SE       =</span> <span class="fu">coef</span>(<span class="fu">summary</span>(store_fe_model))[<span class="st">"prompt"</span>, <span class="dv">2</span>],</span>
+<span id="cb4-7"><a href=""></a>  <span class="fu">t</span>(<span class="fu">confint</span>(store_fe_model)[<span class="st">"prompt"</span>, ])</span>
+<span id="cb4-8"><a href=""></a>), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Store fixed-effects model: avg_ticket ~ prompt + store_id</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">2.5 %</th>
+<th style="text-align: right;">97.5 %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">prompt</td>
+<td style="text-align: right;">0.527</td>
+<td style="text-align: right;">0.061</td>
+<td style="text-align: right;">0.408</td>
+<td style="text-align: right;">0.647</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></div>
+<ul>
+<li>The point estimate barely moves – <strong>balanced design with randomization protects against bias.</strong></li>
+<li>The interval shrinks substantially – <strong>blocking reduces nuisance variability.</strong></li>
+</ul>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p><span class="hl1">Fixed effects</span>: dummies included to absorb stable group differences, never interpreted individually. The 15 store coefficients here are a nuisance-adjustment device, not a finding about any particular store.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="naive-vs.-fixed-effects-the-confidence-intervals-side-by-side" class="slide level2">
+<h2>Naive vs.&nbsp;Fixed Effects: The Confidence Intervals, Side by Side</h2>
+
+<img data-src="10_01_blocks_and_fixed_effects_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="A horizontal forest plot comparing two confidence intervals for the effect of the prompt on average ticket size. The naive model's point estimate and the store fixed-effects model's point estimate sit at nearly the same location, but the naive interval is much wider and the fixed-effects interval is much narrower, with a dashed vertical line marking zero." width="864"><ul>
+<li>The point estimates land almost on top of each other – blocking a balanced design doesn’t move the estimate.</li>
+<li>The intervals are however very different: the naive interval carries the full between-store spread and may not even clear zero; the fixed-effects interval, with that spread absorbed by the store dummies, is much tighter around the same number.</li>
+<li>This is the picture to remember: <strong>blocking buys precision, not a different answer.</strong></li>
+</ul>
+</section>
+<section id="a-second-nuisance-factor-adjusted-rather-than-blocked" class="slide level2">
+<h2>A Second Nuisance Factor: Adjusted Rather Than Blocked</h2>
+<ul>
+<li>Weekend tickets run higher than weekday tickets.</li>
+<li>But we did <strong>not</strong> block on day of week – it was only balanced <em>on average</em>.</li>
+</ul>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href=""></a>store_dow_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb5-2"><a href=""></a>  avg_ticket <span class="sc">~</span> prompt <span class="sc">+</span> store_id <span class="sc">+</span> day_of_week,</span>
+<span id="cb5-3"><a href=""></a>  <span class="at">data =</span> kiosk)</span>
+<span id="cb5-4"><a href=""></a><span class="fu">round</span>(<span class="fu">cbind</span>(</span>
+<span id="cb5-5"><a href=""></a>  <span class="at">Estimate =</span> <span class="fu">coef</span>(<span class="fu">summary</span>(store_dow_model))[<span class="st">"prompt"</span>, <span class="dv">1</span>],</span>
+<span id="cb5-6"><a href=""></a>  <span class="at">SE       =</span> <span class="fu">coef</span>(<span class="fu">summary</span>(store_dow_model))[<span class="st">"prompt"</span>, <span class="dv">2</span>]</span>
+<span id="cb5-7"><a href=""></a>), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Adding day-of-week: avg_ticket ~ prompt + store_id + day_of_week</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">2.5 %</th>
+<th style="text-align: right;">97.5 %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">prompt</td>
+<td style="text-align: right;">0.493</td>
+<td style="text-align: right;">0.051</td>
+<td style="text-align: right;">0.392</td>
+<td style="text-align: right;">0.593</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></div>
+<ul>
+<li>Two things can happen here.
+<ul>
+<li>The estimate can shift a little, because by chance prompt-on days may have landed slightly unevenly across weekdays, and the adjustment corrects for it.</li>
+<li>The interval can tighten further, because day-of-week variation leaves the error bucket.</li>
+</ul></li>
+</ul>
+</section>
+<section id="real-data-illustration-npk-the-classical-block-design-visualized" class="slide level2">
+<h2>Real Data Illustration: <code>npk</code>: The Classical Block Design, Visualized</h2>
+<p>Before fitting anything, look at how the field was actually laid out. <code>npk</code> (base R) records a classical Fisher-style agricultural trial: pea <code>yield</code> from plots assigned combinations of Nitrogen (<code>N</code>), Phosphate (<code>P</code>), and Potassium (<code>K</code>), laid out in 6 <strong>blocks</strong> – fields whose soil, drainage, and sun exposure differ.</p>
+
+<img data-src="10_01_blocks_and_fixed_effects_files/figure-revealjs/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center r-stretch" alt="A grid arranged in six rows, one per block or field, with tiles for each plot labeled by its nitrogen, phosphate, and potassium treatment combination and colored grey or blue according to nitrogen level, illustrating how the classical Fisher block design assigns different treatment combinations to plots within each block." width="864"><ul>
+<li>Each row is one block (field); each tile is one plot’s N/P/K treatment combination. Blocks don’t all contain the exact same set of combinations – real block designs are messier than a clean grid.</li>
+</ul>
+</section>
+<section id="npk-naive-vs-blocked-analysis" class="slide level2">
+<h2><code>npk</code>: Naive vs Blocked Analysis</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href=""></a><span class="fu">data</span>(npk)  <span class="co"># 24 plots, 6 blocks, N/P/K each 0 or 1</span></span>
+<span id="cb6-2"><a href=""></a></span>
+<span id="cb6-3"><a href=""></a>naive_npk <span class="ot">&lt;-</span> <span class="fu">lm</span>(yield <span class="sc">~</span> N, <span class="at">data =</span> npk)</span>
+<span id="cb6-4"><a href=""></a>block_npk <span class="ot">&lt;-</span> <span class="fu">lm</span>(yield <span class="sc">~</span> N <span class="sc">+</span> block, <span class="at">data =</span> npk)</span>
+<span id="cb6-5"><a href=""></a></span>
+<span id="cb6-6"><a href=""></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
+<span id="cb6-7"><a href=""></a>  <span class="at">Naive   =</span> <span class="fu">coef</span>(<span class="fu">summary</span>(naive_npk))[<span class="st">"N1"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>],</span>
+<span id="cb6-8"><a href=""></a>  <span class="at">Blocked =</span> <span class="fu">coef</span>(<span class="fu">summary</span>(block_npk))[<span class="st">"N1"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span>
+<span id="cb6-9"><a href=""></a>), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Nitrogen effect on pea yield, with and without blocking on field</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Std. Error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Naive (yield ~ N)</td>
+<td style="text-align: right;">5.617</td>
+<td style="text-align: right;">2.281</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Blocked (yield ~ N + block)</td>
+<td style="text-align: right;">5.617</td>
+<td style="text-align: right;">1.836</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></div>
+<ul>
+<li>Same nitrogen effect, same logic as the kiosk prompt: fields (blocks) differ in ways that have nothing to do with nitrogen, and pulling that difference out of the error term sharpens the comparison.</li>
+</ul>
+</section>
+<section id="block-what-you-can-model-what-you-must" class="slide level2">
+<h2>Block What You Can, Model What You Must</h2>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<ul>
+<li><span class="hl1">A blocked factor</span> (store, here) is balanced <em>by construction</em>: the design guaranteed 15/15 within every store, so it can never be confounded with the treatment.</li>
+<li><span class="hl1">An adjusted factor</span> (day of week, here) is balanced only <em>by luck</em>, corrected for only <em>if it was measured</em>, and only <em>after the fact</em>.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Both use dummies in the regression; they are not equally strong evidence. The working rule:</li>
+</ul>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p><span class="hl1">Block what you can. Model what you must. Caveat what you can neither control nor measure.</span></p>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>An unmeasured nuisance factor – one nobody thought to record – cannot be blocked <em>or</em> adjusted for. It just sits in the error term, and the honest response is to flag it as a limitation, not to pretend it isn’t there.</li>
+</ul>
+</section>
+<section id="fixed-effects-everywhere-the-same-trick-many-domains" class="slide level2">
+<h2>Fixed Effects Everywhere: The Same Trick, Many Domains</h2>
+<p>The kiosk study used <em>store</em> as the nuisance factor, but the device is completely general: add one dummy per level of whatever grouping is soaking up variation you don’t care about.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Domain</th>
+<th>Typical nuisance factor</th>
+<th>What the fixed effect absorbs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Retail / restaurants</td>
+<td>Store, region</td>
+<td>Local demand, foot traffic, rent tier</td>
+</tr>
+<tr class="even">
+<td>Manufacturing</td>
+<td>Production batch, machine</td>
+<td>Raw-material lot, calibration drift</td>
+</tr>
+<tr class="odd">
+<td>Hiring / grading</td>
+<td>Evaluator, grader</td>
+<td>Leniency or strictness of that person</td>
+</tr>
+<tr class="even">
+<td>Sales / operations</td>
+<td>Team, shift</td>
+<td>Team composition, manager, tenure</td>
+</tr>
+<tr class="odd">
+<td>Education</td>
+<td>Classroom, school</td>
+<td>Baseline ability, resources, teacher</td>
+</tr>
+<tr class="even">
+<td>Healthcare</td>
+<td>Clinician, clinic site</td>
+<td>Case mix, practice style</td>
+</tr>
+<tr class="odd">
+<td>Any repeated study</td>
+<td>Time period (day, week, month)</td>
+<td>Seasonality, trend, one-time events</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>In every row, the fixed effect is a nuisance factor we adjust for or block on, but may not report a coefficient for – exactly like the 15 store dummies above.</li>
+</ul>
+</section>
+<section id="fixed-effects-are-still-just-dummy-variable-regression" class="slide level2">
+<h2>Fixed Effects Are Still Just Dummy-Variable Regression</h2>
+<ul>
+<li>Nothing new is happening mechanically: <code>lm(y ~ treatment + group_id)</code> is the <em>same</em> dummy-variable regression from previous modules.</li>
+<li>What’s different is the <em>role</em> the dummies play:</li>
+</ul>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<ul>
+<li>Previous modules: a factor’s dummies (treatment arms, planned contrasts) were the object of <em>interest</em> – we wanted their coefficients.</li>
+<li>This module: a factor’s dummies (store, batch, evaluator, clinician, period) are nuisance – we want them <em>out of the error term</em>, but may not look at their coefficients again.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>A crossed-factor interaction (dummy <span class="math inline">\(\times\)</span> dummy) also works the same way here if we suspect the <em>treatment effect itself</em> differs by nuisance group – that’s effect modification, not nuisance adjustment, the same confounding-vs-effect-modification distinction from the additive-models module.</li>
+</ul>
+</section>
+<section id="a-practical-caution-degrees-of-freedom-arent-free" class="slide level2">
+<h2>A Practical Caution: Degrees of Freedom Aren’t Free</h2>
+<ul>
+<li>Every fixed-effect dummy is an estimated parameter. With 16 stores, that’s 15 extra coefficients; with 200 stores, it is 199.</li>
+<li><span class="hl1">Rule of thumb:</span> fixed effects work well with a <em>handful to a few hundred</em> groups and <em>reasonable data per group</em> – exactly the kiosk study here and the crossover trial later in this module.</li>
+<li>When groups are numerous, data per group are sparse, or the group-level estimates are themselves of interest (not just nuisance to remove), a different tool – partial pooling / random effects, from the hierarchical-models module – is usually the better choice. We’ll return to this choice explicitly in the next set of slides.</li>
+</ul>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p><span class="hl1">Couldn’t store just be a random intercept?</span> Yes – <code>lmer(avg_ticket ~ prompt + (1 | store_id))</code> estimates the same store-specific intercepts as <code>lm(avg_ticket ~ prompt + store_id)</code>. With 16 well-populated, purely-nuisance stores, the two give nearly identical answers for the <code>prompt</code> effect, so we reach for the simpler tool: no distributional assumption on the store effects, no shrinkage, no extra variance component to fit. Random intercepts start to earn their keep once groups are numerous, sparse, or themselves of interest – exactly the regime the hierarchical-models module takes on.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-assignment-unit-why-the-ticket-log-lies" class="slide level2">
+<h2>The Assignment Unit: Why the Ticket Log Lies</h2>
+<div style="font-size: 0.9em;">
+<ul>
+<li>The kiosk study logged 480 store-day averages (16 stores <span class="math inline">\(\times\)</span> 30 days), but underneath sit roughly 400,000 individual transactions. Zoom into <em>one store’s</em> month of receipts (~900 tickets/day, ~27,000 total) to see this.</li>
+<li><span class="hl1">The tempting move:</span> treat each of that store’s ~27,000 tickets as its own data point instead of collapsing to 30 daily averages. More rows should mean a tighter interval – shouldn’t it?</li>
+</ul>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb7-2"><a href=""></a>n_days <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb7-3"><a href=""></a>prompt_s07 <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">each =</span> n_days <span class="sc">/</span> <span class="dv">2</span>))</span>
+<span id="cb7-4"><a href=""></a>day_effect <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_days, <span class="dv">0</span>, <span class="fl">1.0</span>)</span>
+<span id="cb7-5"><a href=""></a></span>
+<span id="cb7-6"><a href=""></a><span class="co"># Every ticket that day shares the SAME day_effect[d] </span></span>
+<span id="cb7-7"><a href=""></a><span class="co"># -- the shared randomness that makes tickets non-independent</span></span>
+<span id="cb7-8"><a href=""></a>tickets <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span>n_days, <span class="cf">function</span>(d) {</span>
+<span id="cb7-9"><a href=""></a>  <span class="fu">data.frame</span>(<span class="at">day =</span> d, <span class="at">prompt =</span> prompt_s07[d],</span>
+<span id="cb7-10"><a href=""></a>    <span class="at">ticket_amount =</span> <span class="dv">12</span> <span class="sc">+</span> day_effect[d] <span class="sc">+</span>  <span class="co"># shared</span></span>
+<span id="cb7-11"><a href=""></a>      <span class="fl">0.9</span> <span class="sc">*</span> prompt_s07[d] <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">900</span>, <span class="dv">0</span>, <span class="dv">4</span>))</span>
+<span id="cb7-12"><a href=""></a>}))</span>
+<span id="cb7-13"><a href=""></a>ticket_level <span class="ot">&lt;-</span> <span class="fu">lm</span>(ticket_amount <span class="sc">~</span> prompt, <span class="at">data =</span> tickets)</span>
+<span id="cb7-14"><a href=""></a></span>
+<span id="cb7-15"><a href=""></a>day_means <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(ticket_amount <span class="sc">~</span> day <span class="sc">+</span> prompt,</span>
+<span id="cb7-16"><a href=""></a>                        <span class="at">data =</span> tickets, mean)</span>
+<span id="cb7-17"><a href=""></a>day_level <span class="ot">&lt;-</span> <span class="fu">lm</span>(ticket_amount <span class="sc">~</span> prompt, <span class="at">data =</span> day_means)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>Same estimate, very different standard errors</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Std. Error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ticket-level (n ~ 27,000)</td>
+<td style="text-align: right;">0.127</td>
+<td style="text-align: right;">0.050</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Day-level (n = 30)</td>
+<td style="text-align: right;">0.127</td>
+<td style="text-align: right;">0.308</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><span class="hl1">The trap:</span> both models give nearly the same estimate, but the ticket-level SE is dramatically smaller – and it’s the <em>narrow</em> one that’s wrong.</li>
+<li>This is <span class="hl1">pseudo-replication</span>: every ticket that day shares that day’s single <code>day_effect</code> draw and <code>prompt</code> flip – not 900 independent looks, just one look copied 900 times plus noise.</li>
+</ul>
+</div></div>
+</div>
+</section>
+<section id="tickets-vs.-day_means-for-one-store-side-by-side" class="slide level2">
+<h2><code>tickets</code> vs.&nbsp;<code>day_means</code> for One Store, Side by Side</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>tickets: 27,000 rows (first 4 of day 1, first 4 of day 2 shown)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">day</th>
+<th style="text-align: right;">prompt</th>
+<th style="text-align: right;">ticket_amount</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7.89</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11.75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8.85</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">14.37</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">12.47</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10.21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">12.79</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">19.25</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<caption>day_means: 30 rows total, one per day (first 8 shown)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">day</th>
+<th style="text-align: right;">prompt</th>
+<th style="text-align: right;">ticket_amount</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10.57</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">13.21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12.17</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">13.83</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">13.89</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12.17</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">13.70</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12.27</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div></div>
+<ul>
+<li>Same underlying data, two different units of analysis: 27,000 rows that mostly repeat <code>day</code> and <code>prompt</code> in blocks of 900, collapsed down to the 30 rows that actually vary independently.</li>
+</ul>
+</section>
+<section id="analyze-at-the-level-you-randomized" class="slide level2">
+<h2>Analyze at the Level You Randomized</h2>
+<ul>
+<li>The coin was flipped once per store-day, not once per ticket. All ~900 tickets on a given day share that one flip, along with that day’s weather, staffing, and foot traffic – they are <strong>not</strong> independent pieces of evidence about the prompt.</li>
+<li>Treating them as independent manufactures precision that doesn’t exist; every <span class="math inline">\(p\)</span>-value computed that way is overconfident.</li>
+</ul>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p><span class="hl1">The rule:</span> analyze at the level you randomized. Aggregate rows up to the randomized unit (as the day means do here), or use a model that explicitly respects the grouping – which is exactly what the partial-pooling models from the hierarchical-models module do.</p>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><span class="hl1">This pitfall and blocking are two sides of the same coin:</span> getting the <em>unit of analysis</em> wrong is just as damaging as ignoring nuisance variation, and both come from not thinking carefully about what the randomization actually touched. The same care matters again once we get to paired and repeated-measures designs, next.</li>
+</ul>
+</section>
+<section id="key-takeaways" class="slide level2">
+<h2>Key Takeaways</h2>
+<div style="display:table; border-left: 0px solid #1a2744; padding: 0px 0 0px 0px; margin: 8px auto;">
+<div class="callout callout-note no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p><span class="math display">\[
+y_{i} = \beta_{0} + \tau\, T_{i} + \underbrace{\gamma_{1} G_{1,i} + \gamma_{2} G_{2,i} + \dots}_{\text{fixed effects for nuisance groups}} + \epsilon_{i}
+\]</span></p>
+</div>
+</div>
+</div>
+</div>
+<div style="font-size: 0.9em;">
+<ul>
+<li><p><strong>Nuisance variation</strong> is real variation the question didn’t ask about – store, batch, evaluator, team, classroom, clinician, or time period effects. Left in the error term, it inflates standard errors and can bury a real effect.</p></li>
+<li><p><strong>Blocking</strong> randomizes <em>within</em> groups and compares <em>within</em> groups; it improves precision, randomization already handles bias.</p></li>
+<li><p><strong>Fixed effects</strong> are the regression form of blocking: one dummy per level of a nuisance grouping, included but never individually interpreted – mechanically identical to the dummy regressions from last module, just aimed at a factor we don’t care about.</p></li>
+<li><p><strong>A blocked factor is balanced by construction; an adjusted factor is balanced by chance and corrected by the model.</strong> Block what you can, model what you must, caveat the rest.</p></li>
+<li><p><strong>Fixed effects cost degrees of freedom</strong> – they work best with a moderate number of groups and decent data per group; many-and-sparse groups call for partial pooling instead, taken up in the hierarchical-models module.</p></li>
+<li><p><strong>Analyze at the level you randomized.</strong> Rows that share the same randomized unit (tickets within a store-day) are not independent evidence; aggregating up to that unit – or modeling the grouping explicitly – is not optional.</p></li>
+<li><p><strong>Main message:</strong> the same treatment-effect estimate can come with a confidence interval that’s honest or badly overstated, depending entirely on whether the nuisance structure of the experiment made it into the model.</p></li>
+</ul>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="10_01_blocks_and_fixed_effects_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1400,
+
+        height: 788,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
