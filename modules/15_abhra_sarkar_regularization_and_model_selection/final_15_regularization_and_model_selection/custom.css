@@ -1,0 +1,181 @@
+/* ── Typography ───────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Source+Sans+3:wght@400;600&display=swap');
+
+.reveal {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 28px;
+  color: #2c2c2c;
+  background-color: #ffffff;
+}
+
+.reveal ul li { font-size: 0.95em; }        /* top level — inherits base */
+.reveal ul ul li { font-size: 0.90em; }  /* 2nd level */
+.reveal ul ul ul li { font-size: 0.85em; } /* 3rd level */
+
+/* Screen-reader only (WCAG 1.1.1) — visually hidden, read by assistive tech */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Slide headings ───────────────────────────────────────── */
+.reveal h1,
+.reveal h2,
+.reveal h3 {
+  font-family: 'Source Serif 4', serif;
+  font-weight: 700;
+  color: #1a2744;          /* dark navy, matching screenshot */
+  text-transform: none;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.6em;
+}
+
+.reveal h2 {
+  font-size: 1.6em;
+  border-bottom: 2px solid #e0e0e0;
+  padding-bottom: 0.2em;
+}
+
+/* ── Bullet points ────────────────────────────────────────── */
+.reveal ul,
+.reveal ol {
+  margin-left: 1.2em;
+  line-height: 1.7;
+}
+
+.reveal ul li,
+.reveal ol li {
+  margin-bottom: 0.3em;
+}
+
+/* ── Math ─────────────────────────────────────────────────── */
+.reveal .MathJax {
+  font-size: 1.05em !important;
+}
+
+/* ── Footer ───────────────────────────────────────────────── */
+.reveal .footer {
+  font-size: 0.55em;
+  color: #888888;
+  text-align: center;
+}
+
+/* ── Slide number ─────────────────────────────────────────── */
+.reveal .slide-number {
+  font-size: 0.55em;
+  color: #aaaaaa;
+  background: transparent;
+}
+
+/* ── Code blocks ──────────────────────────────────────────── */
+.reveal pre {
+  font-size: 0.62em;
+  width: 100%;
+  margin: 0.4em 0;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* lift reveal/Quarto's default 400px cap that creates scrolling boxes */
+.reveal pre code {
+  max-height: 600px;
+  line-height: 1.3;
+  padding: 0.5em 0.7em;
+  overflow-x: auto;
+}
+
+/* tighter text on slides marked {.smaller} */
+.reveal .slide.smaller ul,
+.reveal .slide.smaller ol { line-height: 1.45; }
+.reveal .slide.smaller li { margin-bottom: 0.15em; }
+
+/* keep figures inside the slide */
+.reveal .quarto-figure img,
+.reveal section img { max-height: 520px; width: auto; max-width: 100%; }
+
+/* knitr tables printed under code */
+.reveal .cell-output pre { font-size: 0.6em; }
+
+/* ── Callout boxes ────────────────────────────────────────── */
+.reveal .callout {
+  font-size: 0.85em;
+}
+
+/* ── Tables ───────────────────────────────────────────────── */
+.reveal table {
+  font-size: 0.72em;
+  margin: 0 auto;
+  border-collapse: collapse;
+}
+
+.reveal table th {
+  background-color: #1a2744;
+  color: white;
+  padding: 0.4em 0.8em;
+}
+
+.reveal table td {
+  padding: 0.35em 0.8em;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.reveal table tr:nth-child(even) td {
+  background-color: #f7f8fc;
+}
+
+/* ── Two-column layout spacing ────────────────────────────── */
+.reveal .columns {
+  gap: 2em;
+}
+
+/* vertically center columns against each other */
+.reveal .columns.vcenter {
+  align-items: center;
+}
+
+/* three-card row of short explanations (flex layout is set inline in the .qmd) */
+.reveal .boxes {
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+.reveal .boxes > .box {
+  box-sizing: border-box;
+  background: #f7f8fc;
+  border-top: 3px solid #1a2744;
+  border-radius: 4px;
+  padding: 0.4em 0.8em;
+}
+.reveal .boxes > .box p { margin: 0.3em 0; }
+
+/* ── Text highlight ────────────────────────────── */
+.hl1 {
+  font-weight: 700;
+  color: #8b1a1a;
+}
+
+/* ── Confusion matrix ─────────────────────────────────────── */
+.reveal table.cm { margin: 0.4em auto; border-collapse: separate; border-spacing: 8px; font-size: 0.85em; }
+.reveal table.cm th { background: none; border: none; font-weight: 600; text-align: center; padding: 0.2em 0.4em; }
+.reveal table.cm td { text-align: center; width: 5.2em; height: 3.4em; border: none; border-radius: 8px; line-height: 1.3; }
+.reveal table.cm td.tp  { background: firebrick; color: #ffffff; }
+.reveal table.cm td.tn  { background: steelblue; color: #ffffff; }
+.reveal table.cm td.err { background: darkorange; color: #ffffff; }
+.reveal table.cm td b { font-size: 1.4em; }
+.reveal .cm-note { font-size: 0.7em; text-align: center; color: #555; }
+.reveal .cm-tp  { font-weight: 700; color: firebrick; }
+.reveal .cm-tn  { font-weight: 700; color: steelblue; }
+.reveal .cm-err { font-weight: 700; color: darkorange; }
+
+/* compact spacing for dense slides marked {.tight} (font size unchanged) */
+.reveal .slide.tight ul li { line-height: 1.3; margin-bottom: 0.15em; }
+.reveal .slide.tight table { margin: 0.2em auto; }
+.reveal .slide.tight table th, .reveal .slide.tight table td { padding-top: 0.15em; padding-bottom: 0.15em; }
+.reveal .slide.tight p { margin: 0.3em 0; }
+
+/* allow taller figures on slides marked {.tall} (default cap is 520px) */
+.reveal .slide.tall img { max-height: 660px; }
