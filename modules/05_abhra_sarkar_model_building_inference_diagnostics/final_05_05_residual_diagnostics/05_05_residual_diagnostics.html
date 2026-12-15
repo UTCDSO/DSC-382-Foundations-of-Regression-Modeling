@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="05_05_residual_diagnostics_files/libs/clipboard/clipboard.min.js"></script>
+<script src="05_05_residual_diagnostics_files/libs/quarto-html/tabby.min.js"></script>
+<script src="05_05_residual_diagnostics_files/libs/quarto-html/popper.min.js"></script>
+<script src="05_05_residual_diagnostics_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="05_05_residual_diagnostics_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="05_05_residual_diagnostics_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="05_05_residual_diagnostics_files/libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.38">
+
+  <meta name="author" content="Foundations of Regression and Predictive Modeling James Scott | Abhra Sarkar | UT-Austin">
+  <title>Model Diagnostics and Adjustments</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="05_05_residual_diagnostics_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="05_05_residual_diagnostics_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #24292e;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #24292e; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #d73a49; } /* Attribute */
+    code span.bn { color: #005cc5; } /* BaseN */
+    code span.bu { color: #d73a49; } /* BuiltIn */
+    code span.cf { color: #d73a49; } /* ControlFlow */
+    code span.ch { color: #032f62; } /* Char */
+    code span.cn { color: #005cc5; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #d73a49; } /* DataType */
+    code span.dv { color: #005cc5; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #d73a49; font-weight: bold; } /* Extension */
+    code span.fl { color: #005cc5; } /* Float */
+    code span.fu { color: #6f42c1; } /* Function */
+    code span.im { color: #032f62; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #d73a49; } /* Keyword */
+    code span.op { color: #24292e; } /* Operator */
+    code span.ot { color: #6f42c1; } /* Other */
+    code span.pp { color: #d73a49; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #005cc5; } /* SpecialChar */
+    code span.ss { color: #032f62; } /* SpecialString */
+    code span.st { color: #032f62; } /* String */
+    code span.va { color: #e36209; } /* Variable */
+    code span.vs { color: #032f62; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="05_05_residual_diagnostics_files/libs/revealjs/dist/theme/quarto-2740581606dc327e82f18f789b69d8a0.css">
+  <link rel="stylesheet" href="custom.css">
+  <link href="05_05_residual_diagnostics_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="05_05_residual_diagnostics_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="05_05_residual_diagnostics_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="05_05_residual_diagnostics_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <link href="05_05_residual_diagnostics_files/libs/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet">
+  <script src="05_05_residual_diagnostics_files/libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/plotly-binding-4.11.0/plotly.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/typedarray-0.1/typedarray.min.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/jquery-3.5.1/jquery.min.js"></script>
+  <link href="05_05_residual_diagnostics_files/libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+  <script src="05_05_residual_diagnostics_files/libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+  <link href="05_05_residual_diagnostics_files/libs/plotly-htmlwidgets-css-2.11.1/plotly-htmlwidgets.css" rel="stylesheet">
+  <script src="05_05_residual_diagnostics_files/libs/plotly-main-2.11.1/plotly-latest.min.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Model Diagnostics and Adjustments</h1>
+  <p class="subtitle">Residual Diagnostics and Functional Adjustments</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Foundations of Regression and Predictive Modeling<br>James Scott | Abhra Sarkar | UT-Austin 
+</div>
+</div>
+</div>
+
+</section>
+<section id="model-assumptions-violations-diagnostics-and-adjustments" class="slide level2">
+<h2>Model Assumptions, Violations, Diagnostics, and Adjustments</h2>
+<ul>
+<li><p><strong>Model assumptions (simple linear regression):</strong> for <span class="math inline">\(y_i = \beta_0 + \beta_1 x_i + e_i\)</span>, we often assume the following:</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li><strong>Linearity:</strong> <span class="math inline">\(E(e_i \mid x_i) = 0\)</span></li>
+<li><strong>Equal variance:</strong> <span class="math inline">\(\text{Var}(e_i \mid x_i) = \sigma^2\)</span></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><strong>Independence:</strong> <span class="math inline">\(\text{cov}(e_i, e_j \mid x_{i},x_{j}) = 0\)</span> for <span class="math inline">\(i \neq j\)</span></li>
+<li><strong>Normality:</strong> <span class="math inline">\(e_i \sim \mathcal{N}(0, \sigma^2)\)</span></li>
+</ul>
+</div></div></li>
+<li><p><strong>Additional assumption (multiple regression):</strong> for <span class="math inline">\(y_i = \beta_0 + \beta_1 x_{1,i} + \dots + \beta_p x_{p,i} + e_i\)</span>, we also assume:</p>
+<ul>
+<li><strong>No perfect multicollinearity:</strong> no <span class="math inline">\(x_j\)</span> is a linear combination of the others (not a strict requirement — but it causes problems)</li>
+</ul></li>
+</ul>
+<div class="fragment">
+<ul>
+<li><p><strong>How do we check these?</strong></p>
+<ul>
+<li>Assumptions about the <span class="math inline">\(x\)</span>’s can be checked using their observed sampled values.</li>
+<li>The errors <span class="math inline">\(e_i\)</span> themselves are unobservable — but we can use the <strong>residuals</strong> <span class="math inline">\(\widehat{e}_i = y_i - \hat{y}_i\)</span> as their proxies.</li>
+</ul></li>
+<li><p><strong>Learning objectives today:</strong></p>
+<ul>
+<li><p>Read the standard residual diagnostic plots for a fitted linear model.</p></li>
+<li><p>Distinguish problems that call for <strong>respecifying the mean function</strong> from problems that call for <strong>flagging individual points</strong>.</p></li>
+<li><p>Extend diagnostics from simple to multiple regression.</p></li>
+<li><p>Recognize when a puzzling coefficient reflects <strong>confounding</strong> or a <strong>collider</strong> problem rather than a functional-form problem.</p></li>
+</ul></li>
+</ul>
+</div>
+</section>
+<section id="why-bother" class="slide level2">
+<h2>Why Bother?</h2>
+<ul>
+<li>Coefficient estimates, standard errors, <span class="math inline">\(R^2\)</span>, etc. are only trustworthy if the model’s assumptions are approximately met.</li>
+</ul>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ul>
+<li>Four datasets with <strong>identical</strong> summary statistics (mean, variance, correlation, regression line) can look completely different — Anscombe’s quartet (Anscombe, 1973, <em>American Statistician</em>; built into R as <code>anscombe</code>).</li>
+</ul>
+<div class="cell" data-layout-align="center">
+<div class="cell-output cell-output-stdout">
+<pre><code>      statistic Dataset 1 Dataset 2 Dataset 3 Dataset 4
+1        mean_x      9.00      9.00      9.00      9.00
+2         var_x     11.00     11.00     11.00     11.00
+3        mean_y      7.50      7.50      7.50      7.50
+4         var_y      4.13      4.13      4.12      4.12
+5          corr      0.82      0.82      0.82      0.82
+6     intercept      3.00      3.00      3.00      3.00
+7         slope      0.50      0.50      0.50      0.50
+8     r_squared      0.67      0.67      0.67      0.67
+9  intercept_se      1.12      1.13      1.12      1.12
+10     slope_se      0.12      0.12      0.12      0.12</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/anscombe-teaser-2-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%" alt="Four scatter plots in a two-by-two grid, one for each of Anscombe's four datasets, each overlaid with the same fitted regression line (y = 3 + 0.5x). Despite sharing identical summary statistics, the point patterns differ sharply: the first dataset shows a roughly linear scatter with typical noise, the second shows a clear curved (nonlinear) relationship, the third is linear except for one clear outlier pulling the fit, and the fourth has nearly all x-values identical except for one distant point that alone determines the slope."></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<ul>
+<li>The numbers agree completely; the scatterplots differ significantly!</li>
+</ul>
+</section>
+<section id="the-core-diagnostic-toolkit" class="slide level2">
+<h2>The Core Diagnostic Toolkit</h2>
+<ul>
+<li>For a fitted model <code>fit</code>, base R’s <code>plot(fit, which = ...)</code> gives:</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><code>which</code></th>
+<th>Plot</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Residuals vs.&nbsp;Fitted</td>
+<td>Linearity / omitted structure</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Normal Q–Q</td>
+<td>Normality of residuals</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Scale-Location</td>
+<td>Non-constant variance</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Cook’s distance</td>
+<td>Influential points</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Residuals vs.&nbsp;Leverage</td>
+<td>Unusual predictor values</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href=""></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> df)</span>
+<span id="cb2-2"><a href=""></a><span class="fu">plot</span>(fit, <span class="at">which =</span> <span class="dv">1</span>)   <span class="co"># linearity</span></span>
+<span id="cb2-3"><a href=""></a><span class="fu">plot</span>(fit, <span class="at">which =</span> <span class="dv">2</span>)   <span class="co"># normality</span></span>
+<span id="cb2-4"><a href=""></a><span class="fu">plot</span>(fit, <span class="at">which =</span> <span class="dv">3</span>)   <span class="co"># heteroscedasticity</span></span>
+<span id="cb2-5"><a href=""></a><span class="fu">plot</span>(fit, <span class="at">which =</span> <span class="dv">4</span>)   <span class="co"># Cook's distance (influential points)</span></span>
+<span id="cb2-6"><a href=""></a><span class="fu">plot</span>(fit, <span class="at">which =</span> <span class="dv">5</span>)   <span class="co"># residuals vs. leverage </span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="nonlinearity-simulation-illustration" class="slide level2">
+<h2>Nonlinearity: Simulation Illustration</h2>
+<ul>
+<li>We simulate from a quadratic regression model but intentionally fit a linear model.</li>
+</ul>
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href=""></a><span class="co"># 1. Simulate data (Quadratic relationship)</span></span>
+<span id="cb3-2"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb3-3"><a href=""></a>n <span class="ot">&lt;-</span> <span class="dv">150</span></span>
+<span id="cb3-4"><a href=""></a>x <span class="ot">&lt;-</span> <span class="fu">runif</span>(n, <span class="dv">0</span>, <span class="dv">10</span>)</span>
+<span id="cb3-5"><a href=""></a>y <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> x <span class="sc">+</span> <span class="fl">0.9</span> <span class="sc">*</span> (x <span class="sc">-</span> <span class="dv">5</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="at">sd =</span> <span class="dv">4</span>)</span>
+<span id="cb3-6"><a href=""></a>sim_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> x, <span class="at">y =</span> y)</span>
+<span id="cb3-7"><a href=""></a><span class="co"># 2. Fit linear model</span></span>
+<span id="cb3-8"><a href=""></a>fit_lin <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> sim_df)</span>
+<span id="cb3-9"><a href=""></a><span class="co"># 3. Plot side-by-side: Left: Scatter plot with regression line, Right: Residuals vs Fitted plot</span></span>
+<span id="cb3-10"><a href=""></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb3-11"><a href=""></a><span class="fu">plot</span>(x, y, <span class="at">pch=</span><span class="dv">16</span>, <span class="at">cex.lab=</span><span class="fl">1.5</span>, <span class="at">cex.axis=</span><span class="fl">1.2</span>, <span class="at">cex.main=</span><span class="dv">1</span>, <span class="at">main=</span><span class="st">"Linear Fit on Non-Linear Data"</span>)</span>
+<span id="cb3-12"><a href=""></a><span class="fu">abline</span>(fit_lin, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">col=</span><span class="st">"firebrick"</span>)</span>
+<span id="cb3-13"><a href=""></a><span class="fu">plot</span>(fit_lin, <span class="at">which=</span><span class="dv">1</span>, <span class="at">pch=</span><span class="dv">16</span>, <span class="at">cex.lab=</span><span class="fl">1.5</span>, <span class="at">cex.axis=</span><span class="fl">1.2</span>, <span class="at">cex.main=</span><span class="dv">1</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">main=</span><span class="st">"Fitted vs Residuals"</span>, <span class="at">caption=</span><span class="st">""</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="nonlinearity-simulation-illustration-1" class="slide level2">
+<h2>Nonlinearity: Simulation Illustration</h2>
+<ul>
+<li>We simulate from a quadratic regression model but intentionally fit a linear model.</li>
+</ul>
+
+<img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%" alt="Two side-by-side base R plots. Left: a scatter plot of the simulated x and y values showing a clear U-shaped (quadratic) pattern, with a straight red regression line poorly following the curve. Right: the corresponding residuals-versus-fitted-values plot, showing a pronounced U-shaped curve in the residuals -- the signature of a linear model missing real curvature in the data."></section>
+<section id="nonlinearity-simulation-illustration-the-fix" class="slide level2">
+<h2>Nonlinearity: Simulation Illustration: The Fix</h2>
+<ul>
+<li>Just add <code>I(x^2)</code> and the residual plot flattens out.</li>
+</ul>
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href=""></a><span class="co"># 1. Simulate data (Quadratic relationship)</span></span>
+<span id="cb4-2"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb4-3"><a href=""></a>n <span class="ot">&lt;-</span> <span class="dv">150</span></span>
+<span id="cb4-4"><a href=""></a>x <span class="ot">&lt;-</span> <span class="fu">runif</span>(n, <span class="dv">0</span>, <span class="dv">10</span>)</span>
+<span id="cb4-5"><a href=""></a>y <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> x <span class="sc">+</span> <span class="fl">0.9</span> <span class="sc">*</span> (x <span class="sc">-</span> <span class="dv">5</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="at">sd =</span> <span class="dv">4</span>)</span>
+<span id="cb4-6"><a href=""></a>sim_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> x, <span class="at">y =</span> y)</span>
+<span id="cb4-7"><a href=""></a><span class="co"># 2. Fit linear model</span></span>
+<span id="cb4-8"><a href=""></a>fit_lin2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x <span class="sc">+</span> <span class="fu">I</span>(x<span class="sc">^</span><span class="dv">2</span>), <span class="at">data =</span> sim_df)</span>
+<span id="cb4-9"><a href=""></a></span>
+<span id="cb4-10"><a href=""></a><span class="co"># 3. Plot side-by-side: Left: Scatter plot with regression line, Right: Residuals vs Fitted plot</span></span>
+<span id="cb4-11"><a href=""></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb4-12"><a href=""></a><span class="fu">plot</span>(x, y, <span class="at">pch=</span><span class="dv">16</span>, <span class="at">cex.lab=</span><span class="fl">1.5</span>, <span class="at">cex.axis=</span><span class="fl">1.2</span>, <span class="at">cex.main=</span><span class="dv">1</span>, <span class="at">main=</span><span class="st">"Linear Fit on Non-Linear Data"</span>)</span>
+<span id="cb4-13"><a href=""></a>ord <span class="ot">&lt;-</span> <span class="fu">order</span>(x)</span>
+<span id="cb4-14"><a href=""></a><span class="fu">lines</span>(x[ord], <span class="fu">fitted</span>(fit_lin2)[ord], <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>)</span>
+<span id="cb4-15"><a href=""></a><span class="fu">plot</span>(fit_lin2, <span class="at">which=</span><span class="dv">1</span>, <span class="at">pch=</span><span class="dv">16</span>, <span class="at">cex.lab=</span><span class="fl">1.5</span>, <span class="at">cex.axis=</span><span class="fl">1.2</span>, <span class="at">cex.main=</span><span class="dv">1</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">main=</span><span class="st">"Fitted vs Residuals"</span>, <span class="at">caption=</span><span class="st">""</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Wrap arithmetic operators (<code>^</code>, <code>*</code>, <code>+</code>, <code>-</code>) in <code>I()</code> whenever you want their <strong>mathematical</strong>, not formula, meaning. In R’s formula syntax, <code>^</code> has a special meaning: it specifies interaction depth, not exponentiation. Therefore, <code>x^2</code> in a formula means “include x and all interactions of x up to order 2.” Since there’s only one variable <code>x</code>, there are no interactions to expand, so <code>x^2</code> collapses to just <code>x</code>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="nonlinearity-simulation-illustration-the-fix-1" class="slide level2">
+<h2>Nonlinearity: Simulation Illustration: The Fix</h2>
+<ul>
+<li>Just add <code>I(x^2)</code> and the residual plot flattens out.</li>
+</ul>
+
+<img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%" alt="Two side-by-side base R plots. Left: the same simulated scatter plot as before, now with a red curved fitted line from a quadratic model tracking the data's U-shape closely. Right: the residuals-versus-fitted-values plot for the quadratic fit, showing residuals scattered randomly around zero with no remaining curve -- the nonlinearity has been captured by adding the squared term."></section>
+<section id="nonlinearity-real-data-illustration-cars" class="slide level2">
+<h2>Nonlinearity: Real Data Illustration: <code>cars</code></h2>
+<div class="mt-0 mb-0">
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href=""></a><span class="fu">data</span>(cars)</span>
+<span id="cb5-2"><a href=""></a>fit_cars <span class="ot">&lt;-</span> <span class="fu">lm</span>(dist <span class="sc">~</span> speed, <span class="at">data =</span> cars)</span>
+<span id="cb5-3"><a href=""></a><span class="fu">plot</span>(fit_cars, <span class="at">which =</span> <span class="dv">1</span>, <span class="at">pch=</span><span class="dv">16</span>, <span class="at">cex.lab=</span><span class="fl">1.5</span>, <span class="at">cex.axis=</span><span class="fl">1.2</span>, <span class="at">cex.main=</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-6-1.png" alt="Base R residuals-versus-fitted plot for the linear fit of stopping distance on speed using the `cars` dataset, showing a mild upward-curving pattern in the residuals across the range of fitted values, consistent with a slightly quadratic relationship between speed and stopping distance." width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-7-1.png" alt="Base R residuals-versus-fitted plot for the quadratic fit (speed and speed-squared) of stopping distance in the `cars` dataset, showing residuals scattered more evenly around zero with less of the curved pattern seen in the linear-only fit." width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href=""></a><span class="fu">data</span>(cars)</span>
+<span id="cb6-2"><a href=""></a>fit_cars2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(dist <span class="sc">~</span> speed <span class="sc">+</span> <span class="fu">I</span>(speed<span class="sc">^</span><span class="dv">2</span>), <span class="at">data =</span> cars)</span>
+<span id="cb6-3"><a href=""></a><span class="fu">plot</span>(fit_cars2, <span class="at">which =</span> <span class="dv">1</span>, <span class="at">pch=</span><span class="dv">16</span>, <span class="at">cex.lab=</span><span class="fl">1.5</span>, <span class="at">cex.axis=</span><span class="fl">1.2</span>, <span class="at">cex.main=</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</div>
+<!-- Braking distance is physically closer to quadratic in speed than linear (kinetic energy scales with speed$^2$), so mild curvature here is expected, not a data problem.-->
+<aside class="notes">
+<p>Good moment to discuss: statistical diagnosis (curved residuals) and domain knowledge (physics of braking) point the same direction.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="non-normal-errors-simulation-illustration" class="slide level2">
+<h2>Non-Normal Errors: Simulation Illustration</h2>
+<ul>
+<li>We simulate data with <strong>skewed</strong> errors (not normal), then check what the residual diagnostics reveal — using a small sample, since this is exactly where non-normality matters most.</li>
+</ul>
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb7-2"><a href=""></a><span class="co"># 1. Simulate data with right-skewed errors (exponential, mean-centered)</span></span>
+<span id="cb7-3"><a href=""></a>n <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb7-4"><a href=""></a>x <span class="ot">&lt;-</span> <span class="fu">runif</span>(n, <span class="dv">0</span>, <span class="dv">10</span>)</span>
+<span id="cb7-5"><a href=""></a>e <span class="ot">&lt;-</span> <span class="fu">rexp</span>(n, <span class="at">rate =</span> <span class="dv">1</span>) <span class="sc">-</span> <span class="dv">1</span>     <span class="co"># skewness ≈ 2, mean 0, not normal</span></span>
+<span id="cb7-6"><a href=""></a>y <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> x <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> e</span>
+<span id="cb7-7"><a href=""></a>sim_df4 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> x, <span class="at">y =</span> y)</span>
+<span id="cb7-8"><a href=""></a><span class="co"># 2. Fit the (correctly specified) linear model</span></span>
+<span id="cb7-9"><a href=""></a>fit_skew <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> sim_df4)</span>
+<span id="cb7-10"><a href=""></a><span class="co"># 3. Plot side-by-side: Left: residual histogram, Right: Normal Q-Q plot</span></span>
+<span id="cb7-11"><a href=""></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb7-12"><a href=""></a><span class="fu">hist</span>(<span class="fu">resid</span>(fit_skew), <span class="at">breaks =</span> <span class="dv">15</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>, <span class="at">border =</span> <span class="st">"white"</span>,</span>
+<span id="cb7-13"><a href=""></a>     <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>,</span>
+<span id="cb7-14"><a href=""></a>     <span class="at">xlab =</span> <span class="st">"Residuals"</span>, <span class="at">main =</span> <span class="st">"Histogram of Residuals"</span>)</span>
+<span id="cb7-15"><a href=""></a><span class="fu">plot</span>(fit_skew, <span class="at">which =</span> <span class="dv">2</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<ul>
+<li><p>The mean function is correctly specified — the problem here is entirely about the <strong>shape</strong> of the errors, not their location.</p></li>
+<li><p>Small samples make skewed errors hard to average away, making normal-error-theory-based inference less reliable.</p></li>
+</ul>
+</section>
+<section id="non-normal-errors-simulation-illustration-1" class="slide level2">
+<h2>Non-Normal Errors: Simulation Illustration</h2>
+
+<img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:95.0%" alt="Two side-by-side base R plots for a linear model fit to data with simulated right-skewed errors. Left: a histogram of the residuals showing a clear right skew, with a long tail of large positive values and most residuals clustered on the lower side. Right: a Normal Q-Q plot showing the points bowing away from the diagonal reference line in the upper tail, indicating the residuals are not normally distributed."><div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Non-normal errors don’t bias OLS estimators — unbiasedness does not require normality. What breaks is <strong>inference</strong>: the exact t- and F-distributions used for standard confidence intervals and p-values <em>do</em> assume normal errors, and that assumption matters most in small samples like this one.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="non-normal-errors-simulation-illustration-the-fix" class="slide level2">
+<h2>Non-Normal Errors: Simulation Illustration: The Fix</h2>
+<ul>
+<li><strong>Bootstrap:</strong> makes no assumption about the shape of the error distribution!
+<ul>
+<li><strong>Residual resampling:</strong> resamples <span class="math inline">\(\hat{e}_i\)</span> and adds them back to <span class="math inline">\(\hat{y}_i\)</span> — implicitly assumes residuals are i.i.d. (in particular, homoscedastic).</li>
+<li><strong>Case resampling:</strong> resamples <span class="math inline">\((x_i, y_i)\)</span> pairs directly — assumes even less, since it doesn’t require homoscedasticity either.</li>
+</ul></li>
+</ul>
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href=""></a><span class="co"># Normal-theory CI (assumes normal errors)</span></span>
+<span id="cb8-2"><a href=""></a>ci_normal <span class="ot">&lt;-</span> <span class="fu">confint</span>(fit_skew)[<span class="st">"x"</span>, ]</span>
+<span id="cb8-3"><a href=""></a><span class="co"># Nonparametric bootstrap CI (no normality assumed)</span></span>
+<span id="cb8-4"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb8-5"><a href=""></a>boot_slopes <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, {</span>
+<span id="cb8-6"><a href=""></a>  idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, n, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-7"><a href=""></a>  <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> sim_df4[idx, ]))[<span class="st">"x"</span>]</span>
+<span id="cb8-8"><a href=""></a>})</span>
+<span id="cb8-9"><a href=""></a>ci_boot <span class="ot">&lt;-</span> <span class="fu">quantile</span>(boot_slopes, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span>
+<span id="cb8-10"><a href=""></a><span class="co"># Plot the bootstrap sampling distribution vs. the normal approximation</span></span>
+<span id="cb8-11"><a href=""></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb8-12"><a href=""></a><span class="fu">hist</span>(boot_slopes, <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>, <span class="at">border =</span> <span class="st">"white"</span>, <span class="at">freq =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb8-13"><a href=""></a>     <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>,</span>
+<span id="cb8-14"><a href=""></a>     <span class="at">xlab =</span> <span class="st">"Bootstrap slope estimates"</span>, <span class="at">main =</span> <span class="st">"Bootstrap Sampling Distribution"</span>)</span>
+<span id="cb8-15"><a href=""></a><span class="fu">curve</span>(<span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="fu">coef</span>(fit_skew)[<span class="st">"x"</span>],</span>
+<span id="cb8-16"><a href=""></a>            <span class="at">sd =</span> <span class="fu">summary</span>(fit_skew)<span class="sc">$</span>coefficients[<span class="st">"x"</span>, <span class="st">"Std. Error"</span>]),</span>
+<span id="cb8-17"><a href=""></a>      <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb8-18"><a href=""></a><span class="fu">abline</span>(<span class="at">v =</span> ci_boot, <span class="at">col =</span> <span class="st">"darkgreen"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb8-19"><a href=""></a><span class="fu">abline</span>(<span class="at">v =</span> ci_normal, <span class="at">col =</span> <span class="st">"firebrick"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">3</span>)</span>
+<span id="cb8-20"><a href=""></a><span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">legend =</span> <span class="fu">c</span>(<span class="st">"Normal approx."</span>, <span class="st">"Bootstrap CI"</span>, <span class="st">"Normal-theory CI"</span>),</span>
+<span id="cb8-21"><a href=""></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"firebrick"</span>, <span class="st">"darkgreen"</span>, <span class="st">"firebrick"</span>), <span class="at">lty =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>), <span class="at">lwd =</span> <span class="dv">2</span>,</span>
+<span id="cb8-22"><a href=""></a>       <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">cex =</span> <span class="fl">0.85</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="non-normal-errors-simulation-illustration-the-fix-1" class="slide level2">
+<h2>Non-Normal Errors: Simulation Illustration: The Fix</h2>
+<ul>
+<li><strong>Bootstrap:</strong> makes no assumption about the shape of the error distribution!</li>
+</ul>
+
+<img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-12-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:75.0%" alt="A histogram of 5000 bootstrap estimates of the slope coefficient under skewed errors, overlaid with a smooth curve showing the normal approximation to the sampling distribution based on the model's standard error. The bootstrap histogram is visibly skewed and shifted relative to the symmetric normal curve. Dashed green vertical lines mark the bootstrap percentile confidence interval; dotted red vertical lines mark the normal-theory confidence interval; the two intervals do not fully overlap, reflecting the skewed error distribution underlying the data."><ul>
+<li><p>The bootstrap distribution is quite different from the normal-error based theoretical sampling distribution.</p></li>
+<li><p>The normal curve is just for reference; under normal errors, the exact finite-sample sampling distribution is actually a (scaled) <span class="math inline">\(t\)</span>-distribution, which the normal curve approximates well except for small <span class="math inline">\(n\)</span>.</p></li>
+</ul>
+<!-- As $n$ grows, the Central Limit Theorem (CLT) pulls $\hat\beta$'s sampling distribution toward normal regardless of the error shape, so bootstrap and normal-theory intervals converge — bootstrap earns its keep precisely in small, skewed samples like this-->
+<!--- Other common remedies: **transform the response** or use **heteroscedasticity-consistent ("robust") standard errors**-->
+</section>
+<section id="normal-errors-simulation-illustration" class="slide level2">
+<h2>Normal Errors: Simulation Illustration</h2>
+<ul>
+<li>For contrast, we simulate the same setup but with <strong>normal</strong> errors this time — same <span class="math inline">\(n\)</span>, same <span class="math inline">\(x\)</span>, same coefficients, only the error distribution changes to being exactly normal.</li>
+</ul>
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb9-2"><a href=""></a><span class="co"># 1. Simulate data with normal errors</span></span>
+<span id="cb9-3"><a href=""></a>n <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb9-4"><a href=""></a>x <span class="ot">&lt;-</span> <span class="fu">runif</span>(n, <span class="dv">0</span>, <span class="dv">10</span>)</span>
+<span id="cb9-5"><a href=""></a>e <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">1</span>)   <span class="co"># symmetric, mean 0, truly normal</span></span>
+<span id="cb9-6"><a href=""></a>y <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> x <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> e</span>
+<span id="cb9-7"><a href=""></a>sim_df5 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> x, <span class="at">y =</span> y)</span>
+<span id="cb9-8"><a href=""></a><span class="co"># 2. Fit the (correctly specified) linear model</span></span>
+<span id="cb9-9"><a href=""></a>fit_norm <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> sim_df5)</span>
+<span id="cb9-10"><a href=""></a><span class="co"># 3. Plot side-by-side: Left: residual histogram, Right: Normal Q-Q plot</span></span>
+<span id="cb9-11"><a href=""></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb9-12"><a href=""></a><span class="fu">hist</span>(<span class="fu">resid</span>(fit_norm), <span class="at">breaks =</span> <span class="dv">15</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>, <span class="at">border =</span> <span class="st">"white"</span>,</span>
+<span id="cb9-13"><a href=""></a>     <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>,</span>
+<span id="cb9-14"><a href=""></a>     <span class="at">xlab =</span> <span class="st">"Residuals"</span>, <span class="at">main =</span> <span class="st">"Histogram of Residuals"</span>)</span>
+<span id="cb9-15"><a href=""></a><span class="fu">plot</span>(fit_norm, <span class="at">which =</span> <span class="dv">2</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<ul>
+<li><p>The mean function and sample size are identical to the skewed example — only the error distribution has changed.</p></li>
+<li><p>With genuinely normal errors, small samples are no longer a liability for theory-based inference.</p></li>
+</ul>
+</section>
+<section id="normal-errors-simulation-illustration-1" class="slide level2">
+<h2>Normal Errors: Simulation Illustration</h2>
+
+<img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:95.0%" alt="Two side-by-side base R plots for a linear model fit to data with simulated normal errors. Left: a histogram of the residuals showing a roughly symmetric, bell-shaped distribution centered near zero. Right: a Normal Q-Q plot showing the points closely following the diagonal reference line throughout, including in the tails, indicating the residuals are consistent with a normal distribution."><div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>The histogram looks roughly bell-shaped and the Q-Q points hug the diagonal much better, including in the tails. Normal-error-theory-based inference is exactly justified in this case, even at <span class="math inline">\(n = 30\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="normal-errors-simulation-illustration-bootstrap-agrees" class="slide level2">
+<h2>Normal Errors: Simulation Illustration: Bootstrap Agrees</h2>
+<ul>
+<li>With errors genuinely normal, the bootstrap isn’t needed — but it should still agree closely with normal-error-theory-based inference, since both are now valid.</li>
+</ul>
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href=""></a><span class="co"># Normal-theory CI (assumption is now satisfied)</span></span>
+<span id="cb10-2"><a href=""></a>ci_normal <span class="ot">&lt;-</span> <span class="fu">confint</span>(fit_norm)[<span class="st">"x"</span>, ]</span>
+<span id="cb10-3"><a href=""></a><span class="co"># Nonparametric bootstrap CI (still makes no distributional assumption)</span></span>
+<span id="cb10-4"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb10-5"><a href=""></a>boot_slopes_norm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, {</span>
+<span id="cb10-6"><a href=""></a>  idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, n, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-7"><a href=""></a>  <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> sim_df5[idx, ]))[<span class="st">"x"</span>]</span>
+<span id="cb10-8"><a href=""></a>})</span>
+<span id="cb10-9"><a href=""></a>ci_boot_norm <span class="ot">&lt;-</span> <span class="fu">quantile</span>(boot_slopes_norm, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span>
+<span id="cb10-10"><a href=""></a><span class="co"># Plot the bootstrap sampling distribution vs. the normal approximation</span></span>
+<span id="cb10-11"><a href=""></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb10-12"><a href=""></a><span class="fu">hist</span>(boot_slopes_norm, <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>, <span class="at">border =</span> <span class="st">"white"</span>, <span class="at">freq =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb10-13"><a href=""></a>     <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>,</span>
+<span id="cb10-14"><a href=""></a>     <span class="at">xlab =</span> <span class="st">"Bootstrap slope estimates"</span>, <span class="at">main =</span> <span class="st">"Bootstrap Sampling Distribution"</span>)</span>
+<span id="cb10-15"><a href=""></a><span class="fu">curve</span>(<span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="fu">coef</span>(fit_norm)[<span class="st">"x"</span>],</span>
+<span id="cb10-16"><a href=""></a>            <span class="at">sd =</span> <span class="fu">summary</span>(fit_norm)<span class="sc">$</span>coefficients[<span class="st">"x"</span>, <span class="st">"Std. Error"</span>]),</span>
+<span id="cb10-17"><a href=""></a>      <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb10-18"><a href=""></a><span class="fu">abline</span>(<span class="at">v =</span> ci_boot_norm, <span class="at">col =</span> <span class="st">"darkgreen"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb10-19"><a href=""></a><span class="fu">abline</span>(<span class="at">v =</span> ci_normal, <span class="at">col =</span> <span class="st">"firebrick"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">3</span>)</span>
+<span id="cb10-20"><a href=""></a><span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">legend =</span> <span class="fu">c</span>(<span class="st">"Normal approx."</span>, <span class="st">"Bootstrap CI"</span>, <span class="st">"Normal-theory CI"</span>),</span>
+<span id="cb10-21"><a href=""></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"firebrick"</span>, <span class="st">"darkgreen"</span>, <span class="st">"firebrick"</span>), <span class="at">lty =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>), <span class="at">lwd =</span> <span class="dv">2</span>,</span>
+<span id="cb10-22"><a href=""></a>       <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">cex =</span> <span class="fl">0.85</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="normal-errors-simulation-illustration-bootstrap-agrees-1" class="slide level2">
+<h2>Normal Errors: Simulation Illustration: Bootstrap Agrees</h2>
+
+<img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-16-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:75.0%" alt="A histogram of 5000 bootstrap estimates of the slope coefficient under normal errors, overlaid with the normal approximation curve based on the model's standard error. The bootstrap histogram closely matches the smooth normal curve, and the dashed green bootstrap confidence interval nearly coincides with the dotted red normal-theory confidence interval, showing the two approaches agree when the normality assumption holds."><ul>
+<li><p>The bootstrap distribution closely matches the normal-error based theoretical sampling distribution, and the two confidence intervals nearly overlap.</p></li>
+<li><p>This is expected: when the errors are actually normal, bootstrap and normal-error-theory-based inference <strong>converge</strong> rather than compete — bootstrap’s advantage is specifically when that assumption fails, as in the skewed example.</p></li>
+</ul>
+</section>
+<section id="non-normal-errors-real-data-illustration-another-fix-log-transform-airquality" class="slide level2">
+<h2>Non-Normal Errors: Real Data Illustration: Another Fix: log-Transform: <code>airquality</code></h2>
+<ul>
+<li>Daily air-quality measurements in New York City, May–September 1973 (base R; ozone concentration is strictly positive and right-skewed, a common pattern for pollutant data).</li>
+</ul>
+<div class="mt-0 mb-0">
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href=""></a><span class="fu">data</span>(airquality) <span class="co"># base R; NYC air quality, May-Sept 1973</span></span>
+<span id="cb11-2"><a href=""></a>fit_air <span class="ot">&lt;-</span> <span class="fu">lm</span>(Ozone <span class="sc">~</span> Wind <span class="sc">+</span> Temp <span class="sc">+</span> Solar.R, <span class="at">data =</span> airquality)</span>
+<span id="cb11-3"><a href=""></a><span class="fu">plot</span>(fit_air, <span class="at">which =</span> <span class="dv">2</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-18-1.png" class="quarto-figure quarto-figure-center" alt="A Normal Q-Q plot of residuals from a linear model of Ozone on Wind, Temperature, and Solar Radiation in the `airquality` dataset. The points bow noticeably above the diagonal reference line in the upper right, indicating a right-skewed distribution of residuals in the upper tail." width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>The raw <code>Ozone</code> Q-Q plot bows away from the line in the upper tail — classic right-skew signature.</li>
+</ul>
+<!-- Pollutant concentrations are bounded below by zero and often multiplicative in how they respond to weather drivers, so a log-normal-ish error structure — and the log transform that follows from it — is standard practice here, not a data-fitting trick. -->
+<aside class="notes">
+<p>Good moment to discuss: statistical diagnosis (Q-Q plot tail deviation) and domain knowledge (concentrations are positive and often log-normal) point the same direction, same logic as the <code>cars</code> braking-distance example.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="non-normal-errors-real-data-illustration-another-fix-log-transform-airquality-1" class="slide level2">
+<h2>Non-Normal Errors: Real Data Illustration: Another Fix: log-Transform: <code>airquality</code></h2>
+<ul>
+<li>Daily air-quality measurements in New York City, May–September 1973 (base R; ozone concentration is strictly positive and right-skewed, a common pattern for pollutant data).</li>
+</ul>
+<div class="mt-0 mb-0">
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href=""></a><span class="fu">data</span>(airquality) <span class="co"># base R; NYC air quality, May-Sept 1973</span></span>
+<span id="cb12-2"><a href=""></a>fit_air <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(Ozone) <span class="sc">~</span> Wind <span class="sc">+</span> Temp <span class="sc">+</span> Solar.R, <span class="at">data =</span> airquality)</span>
+<span id="cb12-3"><a href=""></a><span class="fu">plot</span>(fit_air, <span class="at">which =</span> <span class="dv">2</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center" alt="A Normal Q-Q plot of residuals from a linear model of log(Ozone) on Wind, Temperature, and Solar Radiation in the `airquality` dataset. The points now follow the diagonal reference line much more closely, including in the upper tail, showing that the log transformation has reduced the right-skew seen in the untransformed model." width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Log transforming <code>Ozone</code> pulls the upper tail back toward the diagonal, without touching the mean structure of the model.</li>
+</ul>
+<!-- Pollutant concentrations are bounded below by zero and often multiplicative in how they respond to weather drivers, so a log-normal-ish error structure — and the log transform that follows from it — is standard practice here, not a data-fitting trick. -->
+<aside class="notes">
+<p>Good moment to discuss: statistical diagnosis (Q-Q plot tail deviation) and domain knowledge (concentrations are positive and often log-normal) point the same direction, same logic as the <code>cars</code> braking-distance example.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="influential-points" class="slide level2">
+<h2>Influential Points</h2>
+<ul>
+<li>An observation can be unusual in <span class="math inline">\(x\)</span>, unusual in <span class="math inline">\(y\)</span> given the fit, or both.
+<ul>
+<li><span class="hl1">ONLY the last two threaten the fitted model</span>!</li>
+<li>An unusual value in <span class="math inline">\(x\)</span> is not necessarily a bad thing!</li>
+</ul></li>
+<li>How to diagnose?
+<ul>
+<li>How unusual is <span class="math inline">\(x\)</span>? <span class="hl1">Leverage</span>.</li>
+<li>How unusual is <span class="math inline">\(y\)</span> (given the fit)? <span class="hl1">Residual</span>.</li>
+<li>How <span class="hl1">influential</span> is the <span class="math inline">\((x,y)\)</span> pair? <span class="hl1">Cook’s distance</span>.</li>
+</ul></li>
+</ul>
+<table class="caption-top" style="width:75%;">
+<caption>Unusual vs Influential Points</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 15%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Leverage</th>
+<th>Residual</th>
+<th>Cook’s D</th>
+<th>Danger</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Typical point</td>
+<td>Low</td>
+<td>Low</td>
+<td>Low</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>Unusual <span class="math inline">\(x\)</span> only</td>
+<td>High</td>
+<td>Low</td>
+<td>Low</td>
+<td>Usually harmless</td>
+</tr>
+<tr class="odd">
+<td>Unusual <span class="math inline">\(y\)</span> only</td>
+<td>Low</td>
+<td>High</td>
+<td>Low–Moderate</td>
+<td>Some pull</td>
+</tr>
+<tr class="even">
+<td>Unusual <span class="math inline">\(x\)</span> <strong>and</strong> <span class="math inline">\(y\)</span></td>
+<td>High</td>
+<td>High</td>
+<td><strong>High</strong></td>
+<td><strong>Most influential</strong></td>
+</tr>
+</tbody>
+</table>
+<!--::: {.callout-tip}
+## Note
+Leverage depends only on **x** (how unusual the predictor is). Residual size depends on the **fit** (how far y is from its prediction). Cook's distance combines both — it's what actually tells you a point is *influential*, not just *unusual*.
+:::-->
+</section>
+<section id="influential-points-simulation-illustration" class="slide level2">
+<h2>Influential Points: Simulation Illustration</h2>
+<ul>
+<li>Simulate a clean linear trend, then add three “special” points — one for each risky row of the table above.</li>
+</ul>
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">2024</span>)</span>
+<span id="cb13-2"><a href=""></a><span class="co"># 1. Simulate a clean linear relationship</span></span>
+<span id="cb13-3"><a href=""></a>n <span class="ot">&lt;-</span> <span class="dv">20</span></span>
+<span id="cb13-4"><a href=""></a>x <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">1</span>, <span class="dv">10</span>), <span class="dv">1</span>)</span>
+<span id="cb13-5"><a href=""></a>y <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">2</span> <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> x <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="at">sd =</span> <span class="dv">1</span>), <span class="dv">1</span>)</span>
+<span id="cb13-6"><a href=""></a>clean_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> x, <span class="at">y =</span> y, <span class="at">point_type =</span> <span class="st">"Typical"</span>)</span>
+<span id="cb13-7"><a href=""></a><span class="co"># 2. Add three special points along the SAME generating line</span></span>
+<span id="cb13-8"><a href=""></a>special_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb13-9"><a href=""></a>  <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">17</span>,                <span class="dv">17</span>,               <span class="dv">5</span>),</span>
+<span id="cb13-10"><a href=""></a>  <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">2</span> <span class="sc">+</span> <span class="fl">1.5</span><span class="sc">*</span><span class="dv">17</span> <span class="sc">+</span> <span class="fl">0.5</span>,  <span class="dv">2</span> <span class="sc">+</span> <span class="fl">1.5</span><span class="sc">*</span><span class="dv">17</span> <span class="sc">+</span> <span class="dv">15</span>,  <span class="dv">2</span> <span class="sc">+</span> <span class="fl">1.5</span><span class="sc">*</span><span class="dv">5</span> <span class="sc">+</span> <span class="dv">15</span>),</span>
+<span id="cb13-11"><a href=""></a>  <span class="at">point_type =</span> <span class="fu">c</span>(<span class="st">"High leverage only"</span>,</span>
+<span id="cb13-12"><a href=""></a>                 <span class="st">"High leverage &amp; residual"</span>,</span>
+<span id="cb13-13"><a href=""></a>                 <span class="st">"High residual only"</span>)</span>
+<span id="cb13-14"><a href=""></a>)</span>
+<span id="cb13-15"><a href=""></a>sim_df <span class="ot">&lt;-</span> <span class="fu">rbind</span>(clean_df, special_df)</span>
+<span id="cb13-16"><a href=""></a><span class="co"># 3. Fit with and without the special points</span></span>
+<span id="cb13-17"><a href=""></a>fit_clean <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> clean_df)</span>
+<span id="cb13-18"><a href=""></a>fit_sim   <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> sim_df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="influential-points-simulation-illustration-1" class="slide level2">
+<h2>Influential Points: Simulation Illustration</h2>
+<ul>
+<li>Simulate a clean linear trend, then add three “special” points — one for each risky row of the table above.</li>
+</ul>
+
+<img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-21-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:75.0%" alt="A scatter plot of simulated x-y data with points colored by type: gray for typical points, green for a point with high leverage only, orange for a point with high residual only, and red for a point with both high leverage and high residual. A dashed gray line shows the regression fit using only the typical points, while a solid blue line shows the fit including all points. The solid line is pulled most noticeably toward the red point, which combines high leverage and a large residual, while the green and orange points shift the line much less."></section>
+<section id="influential-points-simulation-illustration-2" class="slide level2">
+<h2>Influential Points: Simulation Illustration</h2>
+<!--#### Diagnosing the Culprits: Leverage & Cook's Distance-->
+<div class="mt-0 mb-0">
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href=""></a><span class="fu">plot</span>(fit_sim, <span class="at">which =</span> <span class="dv">5</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex.lab =</span> <span class="fl">1.3</span>, <span class="at">cex.axis =</span> <span class="fl">1.1</span>, <span class="at">cex.main =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-23-1.png" alt="Base R Residuals vs. Leverage plot for the simulated dataset including the three special points. The point with unusually high leverage appears far to the right; the point combining high leverage and a large residual stands out furthest from the origin and closest to the Cook's distance contour lines, marking it as the most influential observation." width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-24-1.png" alt="Base R Cook's distance plot (index vs. Cook's distance) for the simulated dataset including the three special points. One point has a Cook's distance far larger than the rest, standing out as the most influential observation, consistent with it being unusual in both its predictor value and its residual." width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href=""></a><span class="fu">plot</span>(fit_sim, <span class="at">which =</span> <span class="dv">4</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex.lab =</span> <span class="fl">1.3</span>, <span class="at">cex.axis =</span> <span class="fl">1.1</span>, <span class="at">cex.main =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</div>
+<!--* Point 21 (leverage-only) sits far right on the leverage axis but near zero on Cook's distance.
+* Point 22 (leverage **and** residual) is flagged hardest on **both** plots — this is the dangerous combination!-->
+</section>
+<section id="influential-points-real-data-illustration-duncan" class="slide level2">
+<h2>Influential Points: Real Data Illustration: <code>duncan</code></h2>
+<ul>
+<li>Occupational prestige, income, and education levels for 45 U.S. occupations circa 1950 — a classic dataset for illustrating regression diagnostics, including leverage and influential points (Duncan, O. D. (1961). A socioeconomic index for all occupations. In A. J. Reiss (Ed.), Occupations and Social Status (pp.&nbsp;109–138). Free Press.).</li>
+</ul>
+<div style="font-size: 0.85em;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">type</th>
+<th style="text-align: right;">income</th>
+<th style="text-align: right;">education</th>
+<th style="text-align: right;">prestige</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">accountant</td>
+<td style="text-align: left;">prof</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">82</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">pilot</td>
+<td style="text-align: left;">prof</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">83</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">architect</td>
+<td style="text-align: left;">prof</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">90</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">author</td>
+<td style="text-align: left;">prof</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">76</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">chemist</td>
+<td style="text-align: left;">prof</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">90</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">minister</td>
+<td style="text-align: left;">prof</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">87</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">professor</td>
+<td style="text-align: left;">prof</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">93</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><br></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href=""></a><span class="fu">library</span>(carData)   <span class="co"># ships with the `car` package</span></span>
+<span id="cb16-2"><a href=""></a><span class="fu">data</span>(Duncan)</span>
+<span id="cb16-3"><a href=""></a>fit_duncan <span class="ot">&lt;-</span> <span class="fu">lm</span>(prestige <span class="sc">~</span> income <span class="sc">+</span> education, <span class="at">data =</span> Duncan)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="influential-points-real-data-illustration-duncan-1" class="slide level2">
+<h2>Influential Points: Real Data Illustration: <code>duncan</code></h2>
+<div class="mt-0 mb-0">
+<div style="font-size: 0.7em;">
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href=""></a><span class="fu">plot</span>(fit_duncan, <span class="at">which =</span> <span class="dv">5</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex.lab =</span> <span class="fl">1.3</span>, <span class="at">cex.axis =</span> <span class="fl">1.1</span>, <span class="at">cex.main =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-29-1.png" alt="Base R Residuals vs. Leverage plot for the model of occupational prestige on income and education in the Duncan dataset. A couple of occupations -- railroad engineer and conductor -- stand out with unusually high leverage, reflecting an income/education combination atypical of their occupational category." width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-30-1.png" alt="Base R Cook's distance plot for the Duncan occupational prestige model, with the occupation minister standing out with a distinctly higher Cook's distance than any other occupation, flagging it as the most influential point in the dataset." width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href=""></a><span class="fu">plot</span>(fit_duncan, <span class="at">which =</span> <span class="dv">4</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex.lab =</span> <span class="fl">1.3</span>, <span class="at">cex.axis =</span> <span class="fl">1.1</span>, <span class="at">cex.main =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</div>
+</div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>What gets flagged?</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>minister</strong> has a large residual — prestige far higher than income/education alone predict. <strong>RR.engineer</strong> and <strong>conductor</strong> have high leverage — an unusual income/education combination for their occupational type.</p>
+</div>
+</div>
+</div>
+<!-- Minister's high prestige relative to income/education likely reflects unmeasured social status, not a data error. -->
+<aside class="notes">
+<p>Good moment to discuss: statistical diagnosis (Cook’s distance) and domain knowledge (clergy status isn’t captured by income/education) point to the same case, for different reasons.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="influential-points-real-data-illustration-duncan-2" class="slide level2">
+<h2>Influential Points: Real Data Illustration: <code>duncan</code></h2>
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href=""></a><span class="fu">library</span>(carData)</span>
+<span id="cb19-2"><a href=""></a><span class="fu">library</span>(knitr)</span>
+<span id="cb19-3"><a href=""></a><span class="fu">data</span>(Duncan)</span>
+<span id="cb19-4"><a href=""></a>fit_full <span class="ot">&lt;-</span> <span class="fu">lm</span>(prestige <span class="sc">~</span> income <span class="sc">+</span> education, <span class="at">data =</span> Duncan)</span>
+<span id="cb19-5"><a href=""></a>fit_sub  <span class="ot">&lt;-</span> <span class="fu">lm</span>(prestige <span class="sc">~</span> income <span class="sc">+</span> education,</span>
+<span id="cb19-6"><a href=""></a>               <span class="at">data =</span> Duncan[<span class="fu">rownames</span>(Duncan) <span class="sc">!=</span> <span class="st">"minister"</span>, ])</span>
+<span id="cb19-7"><a href=""></a><span class="fu">data.frame</span>(</span>
+<span id="cb19-8"><a href=""></a>  <span class="at">Term             =</span> <span class="fu">names</span>(<span class="fu">coef</span>(fit_full)),</span>
+<span id="cb19-9"><a href=""></a>  <span class="at">With_Minister    =</span> <span class="fu">round</span>(<span class="fu">coef</span>(fit_full), <span class="dv">2</span>),</span>
+<span id="cb19-10"><a href=""></a>  <span class="at">Without_Minister =</span> <span class="fu">round</span>(<span class="fu">coef</span>(fit_sub), <span class="dv">2</span>)</span>
+<span id="cb19-11"><a href=""></a>) <span class="sc">|&gt;</span> <span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p><br></p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Term</th>
+<th style="text-align: right;">With_Minister</th>
+<th style="text-align: right;">Without_Minister</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">-6.06</td>
+<td style="text-align: right;">-6.63</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">income</td>
+<td style="text-align: left;">income</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.73</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">education</td>
+<td style="text-align: left;">education</td>
+<td style="text-align: right;">0.55</td>
+<td style="text-align: right;">0.43</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><br></p>
+<ul>
+<li><p>Dropping a single occupation shifts the <strong>income</strong> and <strong>education</strong> coefficients — exactly what Cook’s distance warned about.</p></li>
+<li><p>The takeaway isn’t “always delete outliers” — it’s “always check whether your conclusions depend on one observation”!</p></li>
+</ul>
+</section>
+<section id="influential-points-real-data-illustration-duncan-3" class="slide level2">
+<h2>Influential Points: Real Data Illustration: <code>duncan</code></h2>
+<div class="mt-0 mb-0">
+<p><strong>Residuals vs.&nbsp;Fitted</strong></p>
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-34-1.png" alt="Base R residuals-versus-fitted plot for the Duncan prestige model including all 45 occupations, titled 'With Minister.' One point, minister, has a distinctly large positive residual compared to the rest of the more tightly clustered points." width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-35-1.png" alt="Base R residuals-versus-fitted plot for the Duncan prestige model after removing the occupation minister, titled 'Without Minister.' The residuals are more tightly clustered around zero, with no single point standing out as an extreme outlier." width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<p><strong>Residuals vs.&nbsp;Leverage</strong></p>
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-36-1.png" alt="Base R Residuals vs. Leverage plot for the Duncan prestige model including all occupations, titled 'With Minister.' The minister occupation appears with a large standardized residual, with Cook's distance contour lines showing it approaching a high-influence region." width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-37-1.png" alt="Base R Residuals vs. Leverage plot for the Duncan prestige model after removing minister, titled 'Without Minister.' The remaining points sit closer to the center of the plot, well within the Cook's distance contour lines, with no single occupation flagged as highly influential." width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>What changes?</strong></p>
+</div>
+<div class="callout-content">
+<p>Removing <strong>minister</strong> shrinks the largest residual and pulls the flagged high-Cook’s-distance point back toward the pack — the same shift you already saw numerically in the coefficient table.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="influential-points-real-data-illustration-duncan-4" class="slide level2">
+<h2>Influential Points: Real Data Illustration: <code>duncan</code></h2>
+<div class="mt-0 mb-0">
+<div class="columns" style="display: flex; align-items: left;">
+<div class="column" style="width:50%;">
+<div style="margin-left: -40px;">
+<div class="cell">
+<div class="cell-output-display">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-303559b08298c0051388" style="width:960px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-303559b08298c0051388">{"x":{"visdat":{"e9112249dedb":["function () ","plotlyVisDat"],"e9111fc60d73":["function () ","data"]},"cur_data":"e9111fc60d73","attrs":{"e9111fc60d73":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"y":{},"z":{},"type":"scatter3d","mode":"markers","color":{},"colors":["firebrick","gray40"],"marker":{"size":5},"showlegend":false,"inherit":true},"e9111fc60d73.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"z":[[1.947304194409293,4.2792109729978547,6.6111177515864163,8.9430245301749771,11.274931308763541,13.6068380873521,15.938744865940665,18.270651644529224,20.602558423117792,22.934465201706352,25.266371980294906,27.598278758883474,29.930185537472035,32.262092316060603,34.593999094649156,36.925905873237724,39.257812651826285,41.589719430414846,43.921626209003406,46.253532987591967],[4.6190175404241263,6.9509243190126879,9.2828310976012496,11.61473787618981,13.946644654778375,16.278551433366935,18.610458211955496,20.942364990544057,23.274271769132625,25.606178547721186,27.938085326309739,30.269992104898307,32.601898883486868,34.933805662075436,37.265712440663989,39.597619219252557,41.929525997841118,44.261432776429679,46.59333955501824,48.9252463336068],[7.2907308864389577,9.6226376650275185,11.954544443616081,14.286451222204642,16.618358000793208,18.950264779381765,21.282171557970329,23.61407833655889,25.945985115147455,28.277891893736015,30.609798672324573,32.941705450913133,35.273612229501694,37.605519008090269,39.937425786678816,42.269332565267391,44.601239343855951,46.933146122444512,49.265052901033073,51.596959679621634],[9.9624442324537892,12.294351011042352,14.626257789630912,16.958164568219473,19.290071346808038,21.621978125396595,23.953884903985163,26.285791682573723,28.617698461162284,30.949605239750845,33.281512018339406,35.613418796927967,37.945325575516527,40.277232354105095,42.609139132693649,44.941045911282224,47.272952689870785,49.604859468459345,51.936766247047906,54.268673025636467],[12.634157578468622,14.966064357057185,17.297971135645746,19.629877914234307,21.961784692822871,24.293691471411428,26.625598249999996,28.957505028588557,31.289411807177117,33.621318585765678,35.953225364354239,38.2851321429428,40.617038921531361,42.948945700119928,45.280852478708482,47.612759257297057,49.944666035885618,52.276572814474179,54.608479593062739,56.9403863716513],[15.305870924483454,17.637777703072015,19.969684481660579,22.30159126024914,24.633498038837701,26.965404817426261,29.297311596014826,31.629218374603386,33.961125153191951,36.293031931780511,38.624938710369065,40.956845488957633,43.288752267546194,45.620659046134762,47.952565824723315,50.284472603311883,52.616379381900444,54.948286160489005,57.280192939077565,59.612099717666126],[17.977584270498284,20.309491049086844,22.641397827675405,24.973304606263966,27.305211384852534,29.637118163441091,31.969024942029655,34.300931720618216,36.632838499206784,38.964745277795345,41.296652056383898,43.628558834972466,45.960465613561027,48.292372392149588,50.624279170738149,52.956185949326716,55.288092727915277,57.619999506503838,59.951906285092399,62.283813063680959],[20.64929761651312,22.981204395101681,25.313111173690245,27.645017952278806,29.976924730867367,32.308831509455928,34.640738288044489,36.972645066633049,39.304551845221617,41.636458623810178,43.968365402398732,46.300272180987299,48.63217895957586,50.964085738164428,53.295992516752982,55.62789929534155,57.95980607393011,60.291712852518671,62.623619631107232,64.955526409695793],[23.32101096252795,25.652917741116511,27.984824519705072,30.316731298293632,32.6486380768822,34.980544855470754,37.312451634059322,39.644358412647883,41.97626519123645,44.308171969825011,46.640078748413565,48.971985527002133,51.303892305590693,53.635799084179254,55.967705862767815,58.299612641356383,60.631519419944944,62.963426198533504,65.295332977122058,67.627239755710633],[25.99272430854278,28.32463108713134,30.656537865719905,32.988444644308466,35.320351422897026,37.652258201485587,39.984164980074155,42.316071758662716,44.647978537251277,46.979885315839837,49.311792094428398,51.643698873016959,53.97560565160552,56.307512430194087,58.639419208782641,60.971325987371216,63.303232765959777,65.635139544548338,67.967046323136898,70.298953101725459],[28.664437654557616,30.996344433146177,33.328251211734738,35.660157990323299,37.992064768911867,40.32397154750042,42.655878326088988,44.987785104677549,47.319691883266117,49.651598661854678,51.983505440443231,54.315412219031799,56.64731899762036,58.979225776208921,61.311132554797481,63.643039333386049,65.974946111974617,68.306852890563164,70.638759669151739,72.970666447740285],[31.33615100057245,33.668057779161011,35.999964557749571,38.331871336338132,40.6637781149267,42.995684893515261,45.327591672103821,47.659498450692382,49.991405229280943,52.323312007869504,54.655218786458065,56.987125565046625,59.319032343635186,61.650939122223761,63.982845900812308,66.314752679400883,68.646659457989443,70.978566236578004,73.310473015166565,75.642379793755126],[34.007864346587276,36.339771125175837,38.671677903764397,41.003584682352958,43.335491460941526,45.667398239530087,47.999305018118648,50.331211796707208,52.663118575295769,54.99502535388433,57.326932132472891,59.658838911061451,61.990745689650012,64.322652468238587,66.654559246827134,68.986466025415709,71.318372804004269,73.65027958259283,75.982186361181391,78.314093139769952],[36.679577692602109,39.01148447119067,41.343391249779231,43.675298028367791,46.007204806956359,48.339111585544913,50.671018364133481,53.002925142722042,55.334831921310609,57.66673869989917,59.998645478487724,62.330552257076292,64.662459035664853,66.994365814253413,69.326272592841974,71.658179371430549,73.990086150019096,76.321992928607671,78.653899707196217,80.985806485784792],[39.351291038616949,41.68319781720551,44.015104595794071,46.347011374382632,48.6789181529712,51.010824931559753,53.342731710148321,55.674638488736882,58.00654526732545,60.338452045914011,62.670358824502564,65.002265603091132,67.334172381679693,69.666079160268254,71.997985938856814,74.329892717445375,76.66179949603395,78.993706274622497,81.325613053211072,83.657519831799618],[42.023004384631776,44.354911163220336,46.686817941808897,49.018724720397458,51.350631498986026,53.682538277574579,56.014445056163147,58.346351834751708,60.678258613340276,63.010165391928837,65.342072170517383,67.673978949105958,70.005885727694519,72.33779250628308,74.669699284871641,77.001606063460201,79.333512842048776,81.665419620637323,83.997326399225898,86.329233177814444],[44.694717730646609,47.02662450923517,49.35853128782373,51.690438066412291,54.022344845000859,56.35425162358942,58.686158402177981,61.018065180766541,63.349971959355102,65.681878737943663,68.013785516532224,70.345692295120784,72.677599073709345,75.00950585229792,77.341412630886467,79.673319409475042,82.005226188063602,84.337132966652163,86.669039745240724,89.000946523829285],[47.366431076661435,49.698337855249996,52.030244633838556,54.362151412427117,56.694058191015685,59.025964969604246,61.357871748192807,63.689778526781367,66.021685305369928,68.353592083958489,70.68549886254705,73.01740564113561,75.349312419724171,77.681219198312746,80.013125976901293,82.345032755489868,84.676939534078429,87.008846312666989,89.34075309125555,91.672659869844111],[50.038144422676268,52.370051201264829,54.70195797985339,57.03386475844195,59.365771537030518,61.697678315619072,64.029585094207647,66.361491872796194,68.693398651384769,71.025305429973329,73.35721220856189,75.689118987150451,78.021025765739012,80.352932544327572,82.684839322916133,85.016746101504708,87.348652880093255,89.68055965868183,92.012466437270376,94.344373215858951],[52.709857768691109,55.041764547279669,57.37367132586823,59.705578104456791,62.037484883045359,64.369391661633912,66.701298440222473,69.033205218811048,71.365111997399609,73.69701877598817,76.028925554576716,78.360832333165291,80.692739111753852,83.024645890342413,85.356552668930973,87.688459447519534,90.020366226108109,92.352273004696656,94.684179783285231,97.016086561873777]],"type":"surface","x":[7,10.894736842105264,14.789473684210527,18.684210526315788,22.578947368421055,26.473684210526315,30.368421052631579,34.263157894736842,38.15789473684211,42.05263157894737,45.94736842105263,49.842105263157897,53.736842105263158,57.631578947368425,61.526315789473685,65.421052631578959,69.31578947368422,73.21052631578948,77.10526315789474,81],"y":[7,11.894736842105264,16.789473684210527,21.684210526315788,26.578947368421051,31.473684210526315,36.368421052631575,41.263157894736842,46.157894736842103,51.052631578947363,55.94736842105263,60.84210526315789,65.73684210526315,70.631578947368411,75.526315789473685,80.421052631578945,85.315789473684205,90.210526315789465,95.105263157894726,100],"showscale":false,"opacity":0.5,"inherit":true}},"layout":{"margin":{"b":0,"l":0,"t":40,"r":0},"title":"With Minister","scene":{"xaxis":{"title":"Income"},"yaxis":{"title":"Education"},"zaxis":{"title":"Prestige"}},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[21],"y":[84],"z":[87],"type":"scatter3d","mode":"markers","marker":{"color":"rgba(178,34,34,1)","size":5,"line":{"color":"rgba(178,34,34,1)"}},"showlegend":false,"name":"minister","textfont":{"color":"rgba(178,34,34,1)"},"error_y":{"color":"rgba(178,34,34,1)"},"error_x":{"color":"rgba(178,34,34,1)"},"line":{"color":"rgba(178,34,34,1)"},"frame":null},{"x":[62,72,75,55,64,64,80,67,72,42,76,76,41,48,76,53,60,42,78,29,48,55,29,21,47,81,36,22,44,15,7,42,9,21,21,16,16,9,14,12,17,7,34,8],"y":[86,76,92,90,86,93,100,87,86,74,98,97,84,91,34,45,56,44,82,72,55,71,50,23,39,28,32,22,25,29,7,26,19,15,20,26,28,17,22,30,25,20,47,32],"z":[82,83,90,76,90,93,90,52,88,57,89,97,59,73,38,76,81,45,92,39,34,41,16,33,53,67,57,26,29,10,15,19,10,13,24,20,7,3,16,6,11,8,41,10],"type":"scatter3d","mode":"markers","marker":{"color":"rgba(102,102,102,1)","size":5,"line":{"color":"rgba(102,102,102,1)"}},"showlegend":false,"name":"other","textfont":{"color":"rgba(102,102,102,1)"},"error_y":{"color":"rgba(102,102,102,1)"},"error_x":{"color":"rgba(102,102,102,1)"},"line":{"color":"rgba(102,102,102,1)"},"frame":null},{"colorbar":{"title":"highlight","ticklen":2},"colorscale":[["0","rgba(178,34,34,1)"],["0.0416666666666667","rgba(176,40,37,1)"],["0.0833333333333333","rgba(173,45,40,1)"],["0.125","rgba(171,49,42,1)"],["0.166666666666667","rgba(168,53,45,1)"],["0.208333333333333","rgba(166,57,48,1)"],["0.25","rgba(163,60,51,1)"],["0.291666666666667","rgba(161,64,54,1)"],["0.333333333333333","rgba(158,67,56,1)"],["0.375","rgba(155,70,59,1)"],["0.416666666666667","rgba(152,72,62,1)"],["0.458333333333333","rgba(150,75,65,1)"],["0.5","rgba(147,77,68,1)"],["0.541666666666667","rgba(144,80,70,1)"],["0.583333333333333","rgba(141,82,73,1)"],["0.625","rgba(137,84,76,1)"],["0.666666666666667","rgba(134,87,79,1)"],["0.708333333333333","rgba(131,89,82,1)"],["0.75","rgba(127,91,85,1)"],["0.791666666666667","rgba(123,93,88,1)"],["0.833333333333333","rgba(119,95,90,1)"],["0.875","rgba(115,97,93,1)"],["0.916666666666667","rgba(111,98,96,1)"],["0.958333333333333","rgba(107,100,99,1)"],["1","rgba(102,102,102,1)"]],"showscale":false,"z":[[1.947304194409293,4.2792109729978547,6.6111177515864163,8.9430245301749771,11.274931308763541,13.6068380873521,15.938744865940665,18.270651644529224,20.602558423117792,22.934465201706352,25.266371980294906,27.598278758883474,29.930185537472035,32.262092316060603,34.593999094649156,36.925905873237724,39.257812651826285,41.589719430414846,43.921626209003406,46.253532987591967],[4.6190175404241263,6.9509243190126879,9.2828310976012496,11.61473787618981,13.946644654778375,16.278551433366935,18.610458211955496,20.942364990544057,23.274271769132625,25.606178547721186,27.938085326309739,30.269992104898307,32.601898883486868,34.933805662075436,37.265712440663989,39.597619219252557,41.929525997841118,44.261432776429679,46.59333955501824,48.9252463336068],[7.2907308864389577,9.6226376650275185,11.954544443616081,14.286451222204642,16.618358000793208,18.950264779381765,21.282171557970329,23.61407833655889,25.945985115147455,28.277891893736015,30.609798672324573,32.941705450913133,35.273612229501694,37.605519008090269,39.937425786678816,42.269332565267391,44.601239343855951,46.933146122444512,49.265052901033073,51.596959679621634],[9.9624442324537892,12.294351011042352,14.626257789630912,16.958164568219473,19.290071346808038,21.621978125396595,23.953884903985163,26.285791682573723,28.617698461162284,30.949605239750845,33.281512018339406,35.613418796927967,37.945325575516527,40.277232354105095,42.609139132693649,44.941045911282224,47.272952689870785,49.604859468459345,51.936766247047906,54.268673025636467],[12.634157578468622,14.966064357057185,17.297971135645746,19.629877914234307,21.961784692822871,24.293691471411428,26.625598249999996,28.957505028588557,31.289411807177117,33.621318585765678,35.953225364354239,38.2851321429428,40.617038921531361,42.948945700119928,45.280852478708482,47.612759257297057,49.944666035885618,52.276572814474179,54.608479593062739,56.9403863716513],[15.305870924483454,17.637777703072015,19.969684481660579,22.30159126024914,24.633498038837701,26.965404817426261,29.297311596014826,31.629218374603386,33.961125153191951,36.293031931780511,38.624938710369065,40.956845488957633,43.288752267546194,45.620659046134762,47.952565824723315,50.284472603311883,52.616379381900444,54.948286160489005,57.280192939077565,59.612099717666126],[17.977584270498284,20.309491049086844,22.641397827675405,24.973304606263966,27.305211384852534,29.637118163441091,31.969024942029655,34.300931720618216,36.632838499206784,38.964745277795345,41.296652056383898,43.628558834972466,45.960465613561027,48.292372392149588,50.624279170738149,52.956185949326716,55.288092727915277,57.619999506503838,59.951906285092399,62.283813063680959],[20.64929761651312,22.981204395101681,25.313111173690245,27.645017952278806,29.976924730867367,32.308831509455928,34.640738288044489,36.972645066633049,39.304551845221617,41.636458623810178,43.968365402398732,46.300272180987299,48.63217895957586,50.964085738164428,53.295992516752982,55.62789929534155,57.95980607393011,60.291712852518671,62.623619631107232,64.955526409695793],[23.32101096252795,25.652917741116511,27.984824519705072,30.316731298293632,32.6486380768822,34.980544855470754,37.312451634059322,39.644358412647883,41.97626519123645,44.308171969825011,46.640078748413565,48.971985527002133,51.303892305590693,53.635799084179254,55.967705862767815,58.299612641356383,60.631519419944944,62.963426198533504,65.295332977122058,67.627239755710633],[25.99272430854278,28.32463108713134,30.656537865719905,32.988444644308466,35.320351422897026,37.652258201485587,39.984164980074155,42.316071758662716,44.647978537251277,46.979885315839837,49.311792094428398,51.643698873016959,53.97560565160552,56.307512430194087,58.639419208782641,60.971325987371216,63.303232765959777,65.635139544548338,67.967046323136898,70.298953101725459],[28.664437654557616,30.996344433146177,33.328251211734738,35.660157990323299,37.992064768911867,40.32397154750042,42.655878326088988,44.987785104677549,47.319691883266117,49.651598661854678,51.983505440443231,54.315412219031799,56.64731899762036,58.979225776208921,61.311132554797481,63.643039333386049,65.974946111974617,68.306852890563164,70.638759669151739,72.970666447740285],[31.33615100057245,33.668057779161011,35.999964557749571,38.331871336338132,40.6637781149267,42.995684893515261,45.327591672103821,47.659498450692382,49.991405229280943,52.323312007869504,54.655218786458065,56.987125565046625,59.319032343635186,61.650939122223761,63.982845900812308,66.314752679400883,68.646659457989443,70.978566236578004,73.310473015166565,75.642379793755126],[34.007864346587276,36.339771125175837,38.671677903764397,41.003584682352958,43.335491460941526,45.667398239530087,47.999305018118648,50.331211796707208,52.663118575295769,54.99502535388433,57.326932132472891,59.658838911061451,61.990745689650012,64.322652468238587,66.654559246827134,68.986466025415709,71.318372804004269,73.65027958259283,75.982186361181391,78.314093139769952],[36.679577692602109,39.01148447119067,41.343391249779231,43.675298028367791,46.007204806956359,48.339111585544913,50.671018364133481,53.002925142722042,55.334831921310609,57.66673869989917,59.998645478487724,62.330552257076292,64.662459035664853,66.994365814253413,69.326272592841974,71.658179371430549,73.990086150019096,76.321992928607671,78.653899707196217,80.985806485784792],[39.351291038616949,41.68319781720551,44.015104595794071,46.347011374382632,48.6789181529712,51.010824931559753,53.342731710148321,55.674638488736882,58.00654526732545,60.338452045914011,62.670358824502564,65.002265603091132,67.334172381679693,69.666079160268254,71.997985938856814,74.329892717445375,76.66179949603395,78.993706274622497,81.325613053211072,83.657519831799618],[42.023004384631776,44.354911163220336,46.686817941808897,49.018724720397458,51.350631498986026,53.682538277574579,56.014445056163147,58.346351834751708,60.678258613340276,63.010165391928837,65.342072170517383,67.673978949105958,70.005885727694519,72.33779250628308,74.669699284871641,77.001606063460201,79.333512842048776,81.665419620637323,83.997326399225898,86.329233177814444],[44.694717730646609,47.02662450923517,49.35853128782373,51.690438066412291,54.022344845000859,56.35425162358942,58.686158402177981,61.018065180766541,63.349971959355102,65.681878737943663,68.013785516532224,70.345692295120784,72.677599073709345,75.00950585229792,77.341412630886467,79.673319409475042,82.005226188063602,84.337132966652163,86.669039745240724,89.000946523829285],[47.366431076661435,49.698337855249996,52.030244633838556,54.362151412427117,56.694058191015685,59.025964969604246,61.357871748192807,63.689778526781367,66.021685305369928,68.353592083958489,70.68549886254705,73.01740564113561,75.349312419724171,77.681219198312746,80.013125976901293,82.345032755489868,84.676939534078429,87.008846312666989,89.34075309125555,91.672659869844111],[50.038144422676268,52.370051201264829,54.70195797985339,57.03386475844195,59.365771537030518,61.697678315619072,64.029585094207647,66.361491872796194,68.693398651384769,71.025305429973329,73.35721220856189,75.689118987150451,78.021025765739012,80.352932544327572,82.684839322916133,85.016746101504708,87.348652880093255,89.68055965868183,92.012466437270376,94.344373215858951],[52.709857768691109,55.041764547279669,57.37367132586823,59.705578104456791,62.037484883045359,64.369391661633912,66.701298440222473,69.033205218811048,71.365111997399609,73.69701877598817,76.028925554576716,78.360832333165291,80.692739111753852,83.024645890342413,85.356552668930973,87.688459447519534,90.020366226108109,92.352273004696656,94.684179783285231,97.016086561873777]],"type":"surface","x":[7,10.894736842105264,14.789473684210527,18.684210526315788,22.578947368421055,26.473684210526315,30.368421052631579,34.263157894736842,38.15789473684211,42.05263157894737,45.94736842105263,49.842105263157897,53.736842105263158,57.631578947368425,61.526315789473685,65.421052631578959,69.31578947368422,73.21052631578948,77.10526315789474,81],"y":[7,11.894736842105264,16.789473684210527,21.684210526315788,26.578947368421051,31.473684210526315,36.368421052631575,41.263157894736842,46.157894736842103,51.052631578947363,55.94736842105263,60.84210526315789,65.73684210526315,70.631578947368411,75.526315789473685,80.421052631578945,85.315789473684205,90.210526315789465,95.105263157894726,100],"opacity":0.5,"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div style="margin-left: -40px;">
+<div class="cell">
+<div class="cell-output-display">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-cecccfaaf461b930726b" style="width:960px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-cecccfaaf461b930726b">{"x":{"visdat":{"e9115521cca0":["function () ","plotlyVisDat"],"e9111e01480a":["function () ","data"]},"cur_data":"e9111e01480a","attrs":{"e9111e01480a":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"y":{},"z":{},"type":"scatter3d","mode":"markers","color":{},"colors":["firebrick","gray40"],"marker":{"size":5},"showlegend":false,"inherit":true},"e9111e01480a.1":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"z":[[1.52452569039027,4.3737207823388964,7.2229158742875228,10.072110966236146,12.921306058184776,15.770501150133398,18.619696242082025,21.468891334030648,24.318086425979278,27.167281517927901,30.016476609876523,32.865671701825157,35.71486679377378,38.56406188572241,41.413256977671033,44.262452069619663,47.111647161568293,49.960842253516915,52.810037345465538,55.659232437414161],[3.6440744523479074,6.4932695442965338,9.3424646362451611,12.191659728193784,15.040854820142414,17.890049912091037,20.739245004039663,23.588440095988286,26.437635187936916,29.286830279885539,32.136025371834165,34.985220463782795,37.834415555731411,40.683610647680041,43.532805739628671,46.382000831577301,49.231195923525931,52.080391015474547,54.929586107423177,57.778781199371792],[5.7636232143055439,8.6128183062541694,11.462013398202796,14.311208490151419,17.160403582100052,20.009598674048675,22.858793765997298,25.707988857945921,28.557183949894551,31.406379041843174,34.255574133791796,37.104769225740426,39.953964317689049,42.803159409637679,45.652354501586302,48.501549593534932,51.350744685483562,54.199939777432185,57.049134869380808,59.898329961329431],[7.8831719762631787,10.732367068211804,13.581562160160431,16.430757252109053,19.279952344057683,22.129147436006306,24.978342527954936,27.827537619903559,30.676732711852189,33.525927803800812,36.375122895749435,39.224317987698065,42.073513079646688,44.922708171595318,47.77190326354394,50.62109835549257,53.4702934474412,56.319488539389823,59.168683631338446,62.017878723287069],[10.002720738220816,12.851915830169443,15.701110922118069,18.550306014066692,21.399501106015322,24.248696197963945,27.097891289912575,29.947086381861197,32.796281473809827,35.64547656575845,38.494671657707073,41.343866749655703,44.193061841604326,47.042256933552956,49.891452025501579,52.740647117450209,55.589842209398839,58.439037301347462,61.288232393296084,64.1374274852447],[12.122269500178454,14.971464592127081,17.820659684075707,20.66985477602433,23.51904986797296,26.368244959921583,29.217440051870209,32.066635143818829,34.915830235767459,37.765025327716089,40.614220419664704,43.463415511613334,46.312610603561964,49.161805695510594,52.01100078745921,54.86019587940784,57.70939097135647,60.5585860633051,63.407781155253716,66.256976247202346],[14.241818262136089,17.091013354084716,19.940208446033342,22.789403537981965,25.638598629930595,28.487793721879218,31.336988813827844,34.186183905776467,37.035378997725097,39.88457408967372,42.733769181622343,45.582964273570973,48.432159365519595,51.281354457468225,54.130549549416848,56.979744641365478,59.828939733314108,62.678134825262731,65.527329917211347,68.376525009159977],[16.361367024093727,19.210562116042354,22.05975720799098,24.908952299939603,27.758147391888233,30.607342483836856,33.456537575785482,36.305732667734105,39.154927759682735,42.004122851631358,44.853317943579981,47.702513035528611,50.551708127477234,53.400903219425864,56.250098311374487,59.099293403323117,61.948488495271747,64.797683587220376,67.646878679168992,70.496073771117608],[18.480915786051362,21.330110877999989,24.179305969948615,27.028501061897238,29.877696153845868,32.726891245794491,35.576086337743121,38.425281429691736,41.274476521640366,44.123671613588996,46.972866705537612,49.822061797486242,52.671256889434872,55.520451981383502,58.369647073332118,61.218842165280748,64.068037257229378,66.917232349178008,69.766427441126623,72.615622533075253],[20.600464548009001,23.449659639957627,26.298854731906253,29.148049823854876,31.997244915803506,34.846440007752129,37.695635099700752,40.544830191649382,43.394025283598012,46.243220375546628,49.092415467495258,51.941610559443887,54.790805651392503,57.640000743341133,60.489195835289763,63.338390927238393,66.187586019187023,69.036781111135639,71.885976203084269,74.735171295032885],[22.720013309966639,25.569208401915265,28.418403493863892,31.267598585812515,34.116793677761144,36.965988769709767,39.815183861658397,42.664378953607013,45.513574045555643,48.362769137504273,51.211964229452889,54.061159321401519,56.910354413350149,59.759549505298779,62.608744597247394,65.457939689196024,68.307134781144654,71.156329873093284,74.0055249650419,76.85472005699053],[24.839562071924274,27.6887571638729,30.537952255821526,33.387147347770146,36.236342439718783,39.085537531667399,41.934732623616028,44.783927715564651,47.633122807513281,50.482317899461904,53.331512991410527,56.180708083359157,59.02990317530778,61.87909826725641,64.728293359205026,67.57748845115367,70.426683543102286,73.275878635050915,76.125073726999545,78.974268818948161],[26.959110833881908,29.808305925830535,32.657501017779161,35.506696109727784,38.355891201676414,41.205086293625037,44.05428138557366,46.90347647752229,49.75267156947092,52.601866661419535,55.451061753368165,58.300256845316795,61.149451937265411,63.998647029214041,66.847842121162671,69.697037213111301,72.546232305059931,75.395427397008547,78.244622488957177,81.093817580905792],[29.078659595839543,31.927854687788169,34.777049779736792,37.626244871685415,40.475439963634045,43.324635055582675,46.173830147531298,49.023025239479921,51.872220331428551,54.721415423377174,57.570610515325797,60.419805607274427,63.269000699223049,66.118195791171672,68.967390883120302,71.816585975068932,74.665781067017562,77.514976158966192,80.364171250914808,83.213366342863424],[31.198208357797188,34.047403449745815,36.896598541694438,39.745793633643061,42.594988725591691,45.444183817540321,48.293378909488943,51.142574001437566,53.991769093386196,56.840964185334819,59.690159277283442,62.539354369232072,65.388549461180702,68.237744553129318,71.086939645077948,73.936134737026578,76.785329828975208,79.634524920923837,82.483720012872453,85.332915104821069],[33.317757119754816,36.166952211703446,39.016147303652069,41.865342395600692,44.714537487549322,47.563732579497952,50.412927671446575,53.262122763395197,56.111317855343827,58.96051294729245,61.809708039241073,64.658903131189703,67.508098223138319,70.357293315086963,73.206488407035579,76.055683498984209,78.904878590932839,81.754073682881454,84.603268774830084,87.452463866778714],[35.437305881712454,38.286500973661084,41.135696065609707,43.98489115755833,46.834086249506967,49.683281341455583,52.532476433404213,55.381671525352836,58.230866617301466,61.080061709250089,63.929256801198711,66.778451893147349,69.627646985095964,72.476842077044594,75.326037168993224,78.17523226094184,81.024427352890484,83.8736224448391,86.722817536787716,89.572012628736346],[37.556854643670086,40.406049735618716,43.255244827567338,46.104439919515961,48.953635011464598,51.802830103413214,54.652025195361844,57.501220287310467,60.350415379259097,63.19961047120772,66.04880556315635,68.898000655104966,71.747195747053595,74.596390839002225,77.445585930950841,80.294781022899485,83.143976114848101,85.993171206796731,88.842366298745361,91.691561390693977],[39.676403405627724,42.525598497576354,45.374793589524977,48.2239886814736,51.07318377342223,53.92237886537086,56.771573957319482,59.620769049268105,62.469964141216735,65.319159233165351,68.168354325113981,71.017549417062611,73.866744509011227,76.715939600959871,79.565134692908487,82.414329784857117,85.263524876805747,88.112719968754362,90.961915060702992,93.811110152651622],[41.795952167585362,44.645147259533992,47.494342351482615,50.343537443431238,53.192732535379875,56.041927627328491,58.891122719277121,61.740317811225744,64.589512903174381,67.438707995122996,70.287903087071612,73.137098179020256,75.986293270968872,78.835488362917502,81.684683454866132,84.533878546814748,87.383073638763392,90.232268730712008,93.081463822660623,95.930658914609253]],"type":"surface","x":[7,10.894736842105264,14.789473684210527,18.684210526315788,22.578947368421055,26.473684210526315,30.368421052631579,34.263157894736842,38.15789473684211,42.05263157894737,45.94736842105263,49.842105263157897,53.736842105263158,57.631578947368425,61.526315789473685,65.421052631578959,69.31578947368422,73.21052631578948,77.10526315789474,81],"y":[7,11.894736842105264,16.789473684210527,21.684210526315788,26.578947368421051,31.473684210526315,36.368421052631575,41.263157894736842,46.157894736842103,51.052631578947363,55.94736842105263,60.84210526315789,65.73684210526315,70.631578947368411,75.526315789473685,80.421052631578945,85.315789473684205,90.210526315789465,95.105263157894726,100],"showscale":false,"opacity":0.5,"inherit":true}},"layout":{"margin":{"b":0,"l":0,"t":40,"r":0},"title":"Without Minister","scene":{"xaxis":{"title":"Income"},"yaxis":{"title":"Education"},"zaxis":{"title":"Prestige"}},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[21],"y":[84],"z":[87],"type":"scatter3d","mode":"markers","marker":{"color":"rgba(178,34,34,1)","size":5,"line":{"color":"rgba(178,34,34,1)"}},"showlegend":false,"name":"minister","textfont":{"color":"rgba(178,34,34,1)"},"error_y":{"color":"rgba(178,34,34,1)"},"error_x":{"color":"rgba(178,34,34,1)"},"line":{"color":"rgba(178,34,34,1)"},"frame":null},{"x":[62,72,75,55,64,64,80,67,72,42,76,76,41,48,76,53,60,42,78,29,48,55,29,21,47,81,36,22,44,15,7,42,9,21,21,16,16,9,14,12,17,7,34,8],"y":[86,76,92,90,86,93,100,87,86,74,98,97,84,91,34,45,56,44,82,72,55,71,50,23,39,28,32,22,25,29,7,26,19,15,20,26,28,17,22,30,25,20,47,32],"z":[82,83,90,76,90,93,90,52,88,57,89,97,59,73,38,76,81,45,92,39,34,41,16,33,53,67,57,26,29,10,15,19,10,13,24,20,7,3,16,6,11,8,41,10],"type":"scatter3d","mode":"markers","marker":{"color":"rgba(102,102,102,1)","size":5,"line":{"color":"rgba(102,102,102,1)"}},"showlegend":false,"name":"other","textfont":{"color":"rgba(102,102,102,1)"},"error_y":{"color":"rgba(102,102,102,1)"},"error_x":{"color":"rgba(102,102,102,1)"},"line":{"color":"rgba(102,102,102,1)"},"frame":null},{"colorbar":{"title":"highlight","ticklen":2},"colorscale":[["0","rgba(178,34,34,1)"],["0.0416666666666667","rgba(176,40,37,1)"],["0.0833333333333333","rgba(173,45,40,1)"],["0.125","rgba(171,49,42,1)"],["0.166666666666667","rgba(168,53,45,1)"],["0.208333333333333","rgba(166,57,48,1)"],["0.25","rgba(163,60,51,1)"],["0.291666666666667","rgba(161,64,54,1)"],["0.333333333333333","rgba(158,67,56,1)"],["0.375","rgba(155,70,59,1)"],["0.416666666666667","rgba(152,72,62,1)"],["0.458333333333333","rgba(150,75,65,1)"],["0.5","rgba(147,77,68,1)"],["0.541666666666667","rgba(144,80,70,1)"],["0.583333333333333","rgba(141,82,73,1)"],["0.625","rgba(137,84,76,1)"],["0.666666666666667","rgba(134,87,79,1)"],["0.708333333333333","rgba(131,89,82,1)"],["0.75","rgba(127,91,85,1)"],["0.791666666666667","rgba(123,93,88,1)"],["0.833333333333333","rgba(119,95,90,1)"],["0.875","rgba(115,97,93,1)"],["0.916666666666666","rgba(111,98,96,1)"],["0.958333333333333","rgba(107,100,99,1)"],["1","rgba(102,102,102,1)"]],"showscale":false,"z":[[1.52452569039027,4.3737207823388964,7.2229158742875228,10.072110966236146,12.921306058184776,15.770501150133398,18.619696242082025,21.468891334030648,24.318086425979278,27.167281517927901,30.016476609876523,32.865671701825157,35.71486679377378,38.56406188572241,41.413256977671033,44.262452069619663,47.111647161568293,49.960842253516915,52.810037345465538,55.659232437414161],[3.6440744523479074,6.4932695442965338,9.3424646362451611,12.191659728193784,15.040854820142414,17.890049912091037,20.739245004039663,23.588440095988286,26.437635187936916,29.286830279885539,32.136025371834165,34.985220463782795,37.834415555731411,40.683610647680041,43.532805739628671,46.382000831577301,49.231195923525931,52.080391015474547,54.929586107423177,57.778781199371792],[5.7636232143055439,8.6128183062541694,11.462013398202796,14.311208490151419,17.160403582100052,20.009598674048675,22.858793765997298,25.707988857945921,28.557183949894551,31.406379041843174,34.255574133791796,37.104769225740426,39.953964317689049,42.803159409637679,45.652354501586302,48.501549593534932,51.350744685483562,54.199939777432185,57.049134869380808,59.898329961329431],[7.8831719762631787,10.732367068211804,13.581562160160431,16.430757252109053,19.279952344057683,22.129147436006306,24.978342527954936,27.827537619903559,30.676732711852189,33.525927803800812,36.375122895749435,39.224317987698065,42.073513079646688,44.922708171595318,47.77190326354394,50.62109835549257,53.4702934474412,56.319488539389823,59.168683631338446,62.017878723287069],[10.002720738220816,12.851915830169443,15.701110922118069,18.550306014066692,21.399501106015322,24.248696197963945,27.097891289912575,29.947086381861197,32.796281473809827,35.64547656575845,38.494671657707073,41.343866749655703,44.193061841604326,47.042256933552956,49.891452025501579,52.740647117450209,55.589842209398839,58.439037301347462,61.288232393296084,64.1374274852447],[12.122269500178454,14.971464592127081,17.820659684075707,20.66985477602433,23.51904986797296,26.368244959921583,29.217440051870209,32.066635143818829,34.915830235767459,37.765025327716089,40.614220419664704,43.463415511613334,46.312610603561964,49.161805695510594,52.01100078745921,54.86019587940784,57.70939097135647,60.5585860633051,63.407781155253716,66.256976247202346],[14.241818262136089,17.091013354084716,19.940208446033342,22.789403537981965,25.638598629930595,28.487793721879218,31.336988813827844,34.186183905776467,37.035378997725097,39.88457408967372,42.733769181622343,45.582964273570973,48.432159365519595,51.281354457468225,54.130549549416848,56.979744641365478,59.828939733314108,62.678134825262731,65.527329917211347,68.376525009159977],[16.361367024093727,19.210562116042354,22.05975720799098,24.908952299939603,27.758147391888233,30.607342483836856,33.456537575785482,36.305732667734105,39.154927759682735,42.004122851631358,44.853317943579981,47.702513035528611,50.551708127477234,53.400903219425864,56.250098311374487,59.099293403323117,61.948488495271747,64.797683587220376,67.646878679168992,70.496073771117608],[18.480915786051362,21.330110877999989,24.179305969948615,27.028501061897238,29.877696153845868,32.726891245794491,35.576086337743121,38.425281429691736,41.274476521640366,44.123671613588996,46.972866705537612,49.822061797486242,52.671256889434872,55.520451981383502,58.369647073332118,61.218842165280748,64.068037257229378,66.917232349178008,69.766427441126623,72.615622533075253],[20.600464548009001,23.449659639957627,26.298854731906253,29.148049823854876,31.997244915803506,34.846440007752129,37.695635099700752,40.544830191649382,43.394025283598012,46.243220375546628,49.092415467495258,51.941610559443887,54.790805651392503,57.640000743341133,60.489195835289763,63.338390927238393,66.187586019187023,69.036781111135639,71.885976203084269,74.735171295032885],[22.720013309966639,25.569208401915265,28.418403493863892,31.267598585812515,34.116793677761144,36.965988769709767,39.815183861658397,42.664378953607013,45.513574045555643,48.362769137504273,51.211964229452889,54.061159321401519,56.910354413350149,59.759549505298779,62.608744597247394,65.457939689196024,68.307134781144654,71.156329873093284,74.0055249650419,76.85472005699053],[24.839562071924274,27.6887571638729,30.537952255821526,33.387147347770146,36.236342439718783,39.085537531667399,41.934732623616028,44.783927715564651,47.633122807513281,50.482317899461904,53.331512991410527,56.180708083359157,59.02990317530778,61.87909826725641,64.728293359205026,67.57748845115367,70.426683543102286,73.275878635050915,76.125073726999545,78.974268818948161],[26.959110833881908,29.808305925830535,32.657501017779161,35.506696109727784,38.355891201676414,41.205086293625037,44.05428138557366,46.90347647752229,49.75267156947092,52.601866661419535,55.451061753368165,58.300256845316795,61.149451937265411,63.998647029214041,66.847842121162671,69.697037213111301,72.546232305059931,75.395427397008547,78.244622488957177,81.093817580905792],[29.078659595839543,31.927854687788169,34.777049779736792,37.626244871685415,40.475439963634045,43.324635055582675,46.173830147531298,49.023025239479921,51.872220331428551,54.721415423377174,57.570610515325797,60.419805607274427,63.269000699223049,66.118195791171672,68.967390883120302,71.816585975068932,74.665781067017562,77.514976158966192,80.364171250914808,83.213366342863424],[31.198208357797188,34.047403449745815,36.896598541694438,39.745793633643061,42.594988725591691,45.444183817540321,48.293378909488943,51.142574001437566,53.991769093386196,56.840964185334819,59.690159277283442,62.539354369232072,65.388549461180702,68.237744553129318,71.086939645077948,73.936134737026578,76.785329828975208,79.634524920923837,82.483720012872453,85.332915104821069],[33.317757119754816,36.166952211703446,39.016147303652069,41.865342395600692,44.714537487549322,47.563732579497952,50.412927671446575,53.262122763395197,56.111317855343827,58.96051294729245,61.809708039241073,64.658903131189703,67.508098223138319,70.357293315086963,73.206488407035579,76.055683498984209,78.904878590932839,81.754073682881454,84.603268774830084,87.452463866778714],[35.437305881712454,38.286500973661084,41.135696065609707,43.98489115755833,46.834086249506967,49.683281341455583,52.532476433404213,55.381671525352836,58.230866617301466,61.080061709250089,63.929256801198711,66.778451893147349,69.627646985095964,72.476842077044594,75.326037168993224,78.17523226094184,81.024427352890484,83.8736224448391,86.722817536787716,89.572012628736346],[37.556854643670086,40.406049735618716,43.255244827567338,46.104439919515961,48.953635011464598,51.802830103413214,54.652025195361844,57.501220287310467,60.350415379259097,63.19961047120772,66.04880556315635,68.898000655104966,71.747195747053595,74.596390839002225,77.445585930950841,80.294781022899485,83.143976114848101,85.993171206796731,88.842366298745361,91.691561390693977],[39.676403405627724,42.525598497576354,45.374793589524977,48.2239886814736,51.07318377342223,53.92237886537086,56.771573957319482,59.620769049268105,62.469964141216735,65.319159233165351,68.168354325113981,71.017549417062611,73.866744509011227,76.715939600959871,79.565134692908487,82.414329784857117,85.263524876805747,88.112719968754362,90.961915060702992,93.811110152651622],[41.795952167585362,44.645147259533992,47.494342351482615,50.343537443431238,53.192732535379875,56.041927627328491,58.891122719277121,61.740317811225744,64.589512903174381,67.438707995122996,70.287903087071612,73.137098179020256,75.986293270968872,78.835488362917502,81.684683454866132,84.533878546814748,87.383073638763392,90.232268730712008,93.081463822660623,95.930658914609253]],"type":"surface","x":[7,10.894736842105264,14.789473684210527,18.684210526315788,22.578947368421055,26.473684210526315,30.368421052631579,34.263157894736842,38.15789473684211,42.05263157894737,45.94736842105263,49.842105263157897,53.736842105263158,57.631578947368425,61.526315789473685,65.421052631578959,69.31578947368422,73.21052631578948,77.10526315789474,81],"y":[7,11.894736842105264,16.789473684210527,21.684210526315788,26.578947368421051,31.473684210526315,36.368421052631575,41.263157894736842,46.157894736842103,51.052631578947363,55.94736842105263,60.84210526315789,65.73684210526315,70.631578947368411,75.526315789473685,80.421052631578945,85.315789473684205,90.210526315789465,95.105263157894726,100],"opacity":0.5,"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+</div>
+</div></div>
+</div>
+<!--::: {.callout-note}
+## What to look for
+Rotate each plot (click and drag) — minister (red) sits noticeably above the plane in the "with" panel. In the "without" panel, the plane tilts slightly to better fit the remaining points, since it no longer has to accommodate that one point's pull.
+:::-->
+<aside class="notes">
+<p>This only renders as an interactive widget in HTML/revealjs output — plotly widgets do not render in PDF or PowerPoint output from Quarto.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="multicollinearity-simulation-illustration" class="slide level2">
+<h2>Multicollinearity: Simulation Illustration</h2>
+<ul>
+<li>We simulate two predictors that are nearly identical copies of each other (r ≈ 0.99), then fit a model with both included.</li>
+</ul>
+<div style="font-size: 0.7em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb20-2"><a href=""></a><span class="co"># 1. Simulate data (x2 almost a copy of x1 -&gt; high collinearity)</span></span>
+<span id="cb20-3"><a href=""></a>n <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="cb20-4"><a href=""></a>x1 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">50</span>, <span class="dv">10</span>)</span>
+<span id="cb20-5"><a href=""></a>x2 <span class="ot">&lt;-</span> x1 <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.5</span>)</span>
+<span id="cb20-6"><a href=""></a>y  <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> x1 <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> x2 <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="at">sd =</span> <span class="dv">5</span>)</span>
+<span id="cb20-7"><a href=""></a>sim_df3 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(x1, x2, y)</span>
+<span id="cb20-8"><a href=""></a><span class="co"># 2. Fit the model with both (collinear) predictors</span></span>
+<span id="cb20-9"><a href=""></a>fit_collin <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> sim_df3)</span>
+<span id="cb20-10"><a href=""></a><span class="co"># 3. Bootstrap the x1 coefficient to show how unstable it is</span></span>
+<span id="cb20-11"><a href=""></a>boot_coefs <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, {</span>
+<span id="cb20-12"><a href=""></a>  idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, n, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb20-13"><a href=""></a>  <span class="fu">coef</span>(<span class="fu">lm</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> sim_df3[idx, ]))[<span class="st">"x1"</span>]</span>
+<span id="cb20-14"><a href=""></a>})</span>
+<span id="cb20-15"><a href=""></a><span class="co"># 4. Plot side-by-side: Left: x1 vs x2 correlation, Right: bootstrap distribution</span></span>
+<span id="cb20-16"><a href=""></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb20-17"><a href=""></a><span class="fu">plot</span>(sim_df3<span class="sc">$</span>x1, sim_df3<span class="sc">$</span>x2, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>,</span>
+<span id="cb20-18"><a href=""></a>     <span class="at">xlab =</span> <span class="st">"x1"</span>, <span class="at">ylab =</span> <span class="st">"x2"</span>,</span>
+<span id="cb20-19"><a href=""></a>     <span class="at">main =</span> <span class="fu">paste0</span>(<span class="st">"Correlated Predictors (r = "</span>, <span class="fu">round</span>(<span class="fu">cor</span>(sim_df3<span class="sc">$</span>x1, sim_df3<span class="sc">$</span>x2), <span class="dv">2</span>), <span class="st">")"</span>))</span>
+<span id="cb20-20"><a href=""></a><span class="fu">abline</span>(<span class="fu">lm</span>(x2 <span class="sc">~</span> x1, <span class="at">data =</span> sim_df3), <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>)</span>
+<span id="cb20-21"><a href=""></a><span class="fu">hist</span>(boot_coefs, <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>, <span class="at">border =</span> <span class="st">"white"</span>,</span>
+<span id="cb20-22"><a href=""></a>     <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">cex.axis =</span> <span class="fl">1.2</span>, <span class="at">cex.main =</span> <span class="dv">1</span>,</span>
+<span id="cb20-23"><a href=""></a>     <span class="at">xlab =</span> <span class="st">"Bootstrapped x1 coefficient"</span>, <span class="at">main =</span> <span class="st">"Unstable Coefficient Estimates"</span>)</span>
+<span id="cb20-24"><a href=""></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="multicollinearity-simulation-illustration-1" class="slide level2">
+<h2>Multicollinearity: Simulation Illustration</h2>
+<ul>
+<li><p>Left: <code>x1</code> and <code>x2</code> track each other almost perfectly.</p></li>
+<li><p>Right: that redundancy makes the <code>x1</code> coefficient swing widely across resamples.</p></li>
+</ul>
+
+<img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-41-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%" alt="Two side-by-side base R plots illustrating multicollinearity. Left: a scatter plot of two nearly collinear predictors, x1 and x2, with points tightly clustered along a red regression line and a correlation of approximately 0.99 noted in the title. Right: a histogram of 1000 bootstrapped estimates of the x1 coefficient, showing a wide spread of values around the true coefficient of 2, marked with a dashed red vertical line, illustrating how unstable the coefficient estimate becomes when predictors are highly correlated."><div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Multicollinearity doesn’t bias coefficient estimates — on average, they’re still correct. The problem is <strong>variance</strong>: with <code>x1</code> and <code>x2</code> moving almost together, the model has very little independent information to separate their effects, so estimates vary wildly from sample to sample. In this example, even with a good sample size <code>n=100</code> and wide spread of <code>x1</code> and <code>x2</code>, neither predictor’s individual effect can be narrowly pinned down — the model can’t tell which one is “doing the work”.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="multicollinearity-real-data-illustration-longley" class="slide level2">
+<h2>Multicollinearity: Real Data Illustration: <code>longley</code></h2>
+<ul>
+<li><p>U.S. macroeconomic time series (1947–1962) — employment, GNP, GNP price deflator, unemployment, armed forces size, and population — an extreme illustration of multicollinearity arising from co-trending economic variables over time (Longley, J. W. (1967). An appraisal of least squares programs for the electronic computer from the point of view of the user. <em>Journal of the American Statistical Association</em>, 62, 819–841).</p></li>
+<li><p>We check it two ways: <span class="hl1">Variance Inflation Factors (VIF)</span> and a correlation matrix.</p></li>
+</ul>
+<div class="mt-0 mb-0">
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:45%;">
+<div style="font-size: 0.85em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href=""></a><span class="fu">data</span>(longley) <span class="co"># base R; Longley (1967): U.S. macroeconomic time series, 1947-1962</span></span>
+<span id="cb21-2"><a href=""></a>fit_longley <span class="ot">&lt;-</span> <span class="fu">lm</span>(Employed <span class="sc">~</span> GNP.deflator <span class="sc">+</span> GNP <span class="sc">+</span> Unemployed <span class="sc">+</span></span>
+<span id="cb21-3"><a href=""></a>                     Armed.Forces <span class="sc">+</span> Population <span class="sc">+</span> Year, <span class="at">data =</span> longley)</span>
+<span id="cb21-4"><a href=""></a>vif_vals <span class="ot">&lt;-</span> car<span class="sc">::</span><span class="fu">vif</span>(fit_longley)</span>
+<span id="cb21-5"><a href=""></a>vif_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">predictor =</span> <span class="fu">names</span>(vif_vals), <span class="at">VIF =</span> vif_vals)</span>
+<span id="cb21-6"><a href=""></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb21-7"><a href=""></a><span class="fu">ggplot</span>(vif_df, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(predictor, VIF), <span class="at">y =</span> VIF)) <span class="sc">+</span></span>
+<span id="cb21-8"><a href=""></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb21-9"><a href=""></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">10</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"firebrick"</span>) <span class="sc">+</span></span>
+<span id="cb21-10"><a href=""></a>  <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb21-11"><a href=""></a>  <span class="fu">scale_y_log10</span>() <span class="sc">+</span></span>
+<span id="cb21-12"><a href=""></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Variance Inflation Factors"</span>, <span class="at">subtitle =</span> <span class="st">"Dashed line = VIF of 10"</span>,</span>
+<span id="cb21-13"><a href=""></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"VIF (log scale)"</span>) <span class="sc">+</span></span>
+<span id="cb21-14"><a href=""></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">13</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-43-1.png" alt="A horizontal bar chart of variance inflation factors (VIF) for each predictor in a linear model of employment using the `longley` dataset, plotted on a log scale. Most bars extend far past a dashed red reference line at VIF = 10, indicating severe multicollinearity among nearly all the predictors." width="384"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</div>
+<ul>
+<li>Most predictors exceed the common VIF &gt; 10 rule of thumb!</li>
+</ul>
+</section>
+<section id="multicollinearity-real-data-illustration-longley-1" class="slide level2">
+<h2>Multicollinearity: Real Data Illustration: <code>longley</code></h2>
+<ul>
+<li><p>U.S. macroeconomic time series (1947–1962) — employment, GNP, GNP price deflator, unemployment, armed forces size, and population — an extreme illustration of multicollinearity arising from co-trending economic variables over time (Longley, J. W. (1967). An appraisal of least squares programs for the electronic computer from the point of view of the user. <em>Journal of the American Statistical Association</em>, 62, 819–841).</p></li>
+<li><p>We check it two ways: Variance Inflation Factors (VIF) and a <span class="hl1">correlation matrix</span>.</p></li>
+</ul>
+<div class="mt-0 mb-0">
+<div class="columns" style="display: flex; align-items: center;">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="05_05_residual_diagnostics_files/figure-revealjs/unnamed-chunk-44-1.png" alt="A heatmap of the pairwise correlation matrix among six macroeconomic predictors in the `longley` dataset -- GNP deflator, GNP, unemployment, armed forces size, population, and year -- with cells colored from blue (negative correlation) through white (near zero) to red (positive correlation) and numeric correlation values overlaid. Several pairs, especially GNP, population, and year, show correlations very close to 1, reflecting their shared upward trend over time." width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:45%;">
+<div style="font-size: 0.85em;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href=""></a><span class="fu">library</span>(reshape2)</span>
+<span id="cb22-2"><a href=""></a><span class="fu">data</span>(longley)</span>
+<span id="cb22-3"><a href=""></a>pred_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"GNP.deflator"</span>, <span class="st">"GNP"</span>, <span class="st">"Unemployed"</span>, <span class="st">"Armed.Forces"</span>, <span class="st">"Population"</span>, <span class="st">"Year"</span>)</span>
+<span id="cb22-4"><a href=""></a>cor_mat <span class="ot">&lt;-</span> <span class="fu">cor</span>(longley[, pred_names])</span>
+<span id="cb22-5"><a href=""></a>cor_df  <span class="ot">&lt;-</span> <span class="fu">melt</span>(cor_mat)</span>
+<span id="cb22-6"><a href=""></a><span class="fu">ggplot</span>(cor_df, <span class="fu">aes</span>(Var1, Var2, <span class="at">fill =</span> value)) <span class="sc">+</span></span>
+<span id="cb22-7"><a href=""></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span></span>
+<span id="cb22-8"><a href=""></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">round</span>(value, <span class="dv">2</span>)), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb22-9"><a href=""></a>  <span class="fu">scale_fill_gradient2</span>(<span class="at">low =</span> <span class="st">"steelblue"</span>, <span class="at">mid =</span> <span class="st">"white"</span>, <span class="at">high =</span> <span class="st">"firebrick"</span>,</span>
+<span id="cb22-10"><a href=""></a>                        <span class="at">midpoint =</span> <span class="dv">0</span>, <span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb22-11"><a href=""></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Correlation Matrix of Predictors"</span>, <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="st">"r"</span>) <span class="sc">+</span></span>
+<span id="cb22-12"><a href=""></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span></span>
+<span id="cb22-13"><a href=""></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">45</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div></div>
+</div>
+<ul>
+<li>Several pairs of predictors have near-perfect correlations!</li>
+</ul>
+<!-- GNP, Population, and Year all trend upward together across 1947-1962 — the correlations reflect a shared time trend in the economy, not a coding artifact. -->
+<aside class="notes">
+<p>Good moment to discuss: statistical diagnosis (VIF, correlation matrix) and domain knowledge (macro aggregates co-trend over time) point the same direction. This dataset is famous as a numerical “torture test” for regression software because of how extreme the collinearity is.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="from-diagnosis-to-adjustment-a-working-map" class="slide level2">
+<h2>From Diagnosis to Adjustment: A Working Map</h2>
+<div style="font-size: 0.80em;">
+<table class="caption-top">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 24%">
+<col style="width: 47%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Diagnostic signal</th>
+<th style="text-align: left;">Likely issue</th>
+<th style="text-align: left;">Possible adjustment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Curved residuals vs.&nbsp;fitted/predictor</td>
+<td style="text-align: left;">Nonlinearity</td>
+<td style="text-align: left;">Polynomial term, transformation, spline, etc.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Non-normal residuals (Q-Q deviation, skewed histogram)</td>
+<td style="text-align: left;">Non-normality</td>
+<td style="text-align: left;">Bootstrap, transformation, robust regression, etc.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">High leverage/Cook’s distance</td>
+<td style="text-align: left;">One or few points driving the fit</td>
+<td style="text-align: left;">Investigate data quality; sensitivity analysis with/without point; robust regression, etc.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">High Variance Inflation Factor (VIF)</td>
+<td style="text-align: left;">Collinearity among predictors</td>
+<td style="text-align: left;">Combine/drop redundant predictors, center variables, domain-driven simplification, etc.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fanning/funnel pattern in residuals vs.&nbsp;fitted, or in the Scale-Location plot</td>
+<td style="text-align: left;">Heteroscedasticity (non-constant error variance)</td>
+<td style="text-align: left;">Weighted least squares, robust standard errors, variance-stabilizing transformation, etc.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Structure in one predictor’s partial-residual plot but not others</td>
+<td style="text-align: left;">Omitted interaction or wrong functional form for that term</td>
+<td style="text-align: left;">Add interaction / re-express that term, etc.</td>
+</tr>
+</tbody>
+</table>
+<!--| Coefficient changes a lot when a variable is added/removed | Possible confounding (see next) | Reconsider *which* variables belong in the model, not just their functional form |-->
+</div>
+<aside class="notes">
+<p>This table is the connective tissue: the first four rows are “fix the functional form or the data”; the last row is the pivot to the next section — sometimes the model is fine and the <em>variable selection</em> is the actual problem.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="fragment">
+<div style="font-size: 0.90em;">
+<p><br></p>
+<ul>
+<li><p><strong>When the fix is not a change in functional form?</strong></p>
+<ul>
+<li>So far, every problem was solved by changing <strong>how a variable enters the model</strong> (transform it, add a power or an interaction term, etc.).</li>
+<li>What if a coefficient changes sharply depending on <strong>which other variables are included</strong> — even though the diagnostics for either model look fine?</li>
+<li>That’s usually not a diagnostics problem — it’s a sign that the variable set itself encodes a causal structure (confounder or collider or mediator)!</li>
+</ul></li>
+</ul>
+</div>
+
+</div>
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="05_05_residual_diagnostics_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1400,
+
+        height: 788,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
